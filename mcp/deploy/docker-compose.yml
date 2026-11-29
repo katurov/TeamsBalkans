@@ -1,0 +1,30 @@
+# Lives at /opt/peoplebalkans/docker-compose.yml (copied from app/deploy/).
+# Secrets come from /opt/peoplebalkans/.env (not in git).
+name: peoplebalkans
+services:
+  pb-mcp:
+    build:
+      context: ./app
+    image: peoplebalkans-mcp:${PB_TAG:-latest}
+    container_name: peoplebalkans-mcp
+    env_file: .env
+    environment:
+      PB_PUBLIC_BASE_URL: ${PB_PUBLIC_BASE_URL:-https://teamsbalkans.teamof.top}   # OAuth issuer; resource = <base>/mcp
+      PB_OAUTH_DB: /var/lib/pb-oauth/oauth.sqlite
+    user: "${PB_UID:-1002}:${PB_GID:-1002}"   # = the host service user, so oauth/ stays owned by it (0700)
+    network_mode: host          # binds 127.0.0.1:7353, reaches Weaviate 127.0.0.1:8080 and the gateway
+    restart: unless-stopped
+    read_only: true
+    volumes:
+      - ./auth:/run/pb:ro   # auth/tokens.json = SHA-256 hashes only; plain tokens stay in TOKENS.txt (not mounted)
+      - ./oauth:/var/lib/pb-oauth   # OAuth SQLite (hashes only) + form HMAC key; not in git
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

@@ -1,0 +1,197 @@
+# TeamsBalkans — PeopleBalkans MCP
+
+PeopleBalkans is a knowledge graph about the Balkan tech community (Serbia and neighbours): people,
+organisations, events, talks, venues and products. This repository holds the **MCP server** that exposes the
+graph to AI assistants (Claude, ChatGPT, Gemini, Claude Code, Cursor, …) and, separately, the **ingest** tooling
+that loads the graph and the search index.
+
+| Directory | What | Owner |
+|---|---|---|
+| [`mcp/`](mcp/) | MCP server v2 (Python, official `mcp` SDK), tests, deployment files | MCP server |
+| `ingest/` | Loading the graph into Fuseki and indexing into Weaviate, node update procedure | *to be added* |
+
+Every file and script is described in [FILES.md](FILES.md).
+
+Public endpoint: **`https://teamsbalkans.teamof.top/mcp`** (Streamable HTTP). Access is by invitation only: the owner
+hands out personal tokens. Landing page with connection instructions: https://teamsbalkans.teamof.top/
+
+## Architecture
+
+```
+ MCP clients ──HTTPS──▶ nginx (TLS, Let's Encrypt) ──▶ MCP server 127.0.0.1:7353 (Docker)
+ (Claude, ChatGPT,                                      │  auth: static Bearer tokens + embedded OAuth 2.1 AS
+  Gemini, Cursor…)                                      ├──▶ Apache Jena Fuseki — dataset PeopleBalkans (source of truth,
+                                                        │      read-only SPARQL)
+                                                        └──▶ Weaviate — classes PB_Entity, PB_EventText,
+                                                               PB_DocumentBlock, PB_CanonicalQuote (hybrid BM25+vector,
+                                                               reranker, generative module for `ask`)
+```
+
+- **Graph (Fuseki)** is the source of truth. The MCP server only queries it (read-only `/query` endpoint).
+  An in-memory catalog of entities is built from the graph at startup and refreshed every `PB_CATALOG_TTL` seconds.
+- **Search index (Weaviate)** holds derived `PB_*` classes with deterministic UUIDs (`uuid5(NAMESPACE_URL, IRI)`),
+  rebuilt from the graph by `mcp/scripts/rebuild_vectors.py`. Embeddings (`text2vec-openai`,
+  `openai/text-embedding-3-small`), reranking (`reranker-cohere`, `cohere/rerank-v3.5`) and generation
+  (`generative-openai`, `openai/gpt-4o`) run inside Weaviate modules through a local OpenAI-compatible model gateway,
+  so the MCP server itself holds no model API key.
+- **MCP server** — FastMCP, Streamable HTTP (stateless), structured output (pydantic models / `outputSchema`).
+  Contacts (emails, phone numbers, IBANs, personal IDs…) are masked in every response; SPARQL is parsed and
+  restricted to read-only queries with a row limit and a timeout.
+- **Auth** — every MCP request needs `Authorization: Bearer <token>`:
+  - *static tokens* (labels `pb-01`, `pb-02`, …): only SHA-256 hashes are stored, constant-time comparison,
+    hot reload of the hash file;
+  - *OAuth 2.1* (for web connectors): embedded authorization server — RFC 8414 / OIDC discovery, RFC 9728
+    protected-resource metadata, open Dynamic Client Registration (RFC 7591) limited to an allowlist of redirect URIs,
+    PKCE S256 only, RFC 9207 `iss`, RFC 8707 `resource`, RFC 7009 revocation. There are no user accounts: on the
+    consent page the person pastes their static token; the grant is bound to that token's label, so revoking the
+    token also kills all its OAuth grants. Access token 1 h, refresh token 30 days with rotation and reuse detection
+    (Google redirect hosts get a non-rotating "persistent" refresh token, as Google requires).
+  - Scopes: `pb.read` (all tools except `ask`) and `pb.ask` (LLM answers). Static tokens have both.
+  - Rate limit per token label: 60 requests/min, of which 10/min for `ask`. Brute-force and CSRF protection on the
+    consent form.
+
+## MCP tools, resources and prompts
+
+All tools are read-only (`readOnlyHint`).
+
+| Tool | Purpose |
+|---|---|
+| `search` | Hybrid search (BM25 + vectors + reranker) over entities, events, talks, document blocks and quotes; filters by type and city, adjustable BM25/vector balance, pagination |
+| `get_profile` | Entity dossier: types, roles, affiliations, events, talks, sources (accepts slug, `pbe:` CURIE, IRI or UUID) |
+| `find_events` | Events (optionally individual talks) by topic, city, organiser and dates; sorting and pagination |
+| `connections` | Shortest paths (up to 5 hops) between two entities: who is connected to whom and through what |
+| `get_talk` | A talk or event in detail: speakers, venue, description and paged text/transcript blocks |
+| `ask` | Short answer in the question's language, generated from retrieved sources, with cited ids (needs `pb.ask`) |
+| `query_sparql` | Read-only SPARQL (`SELECT`/`ASK`/`CONSTRUCT`/`DESCRIBE`), standard prefixes added automatically, row limit and timeout |
+
+Resource `pb://entity/{slug}` (Markdown dossier). Prompts: `meeting_dossier`, `events_digest`, `who_works_on`.
+Open HTTP routes: `/health`, `/` (landing page), OAuth endpoints (`/.well-known/*`, `/register`, `/authorize`,
+`/token`, `/revoke`).
+
+## Connecting a client
+
+Ask the owner for a personal token first. Endpoint: `https://teamsbalkans.teamof.top/mcp`.
+
+- **Claude (claude.ai, Desktop, mobile)** — [help](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp):
+  *Customize → Connectors → "+ Add" → "Add custom connector"*, enter a name and the URL, *Continue*; under
+  *OAuth client* choose *"Register automatically"*, then *Add → Connect*. On the server's page paste your token and
+  click «Разрешить» (Allow). Free plan: one custom connector; Team/Enterprise: an Owner adds it first.
+  Without OAuth: *Request headers* → `Authorization: Bearer <token>`.
+- **ChatGPT (web)** — [help](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt),
+  [guide](https://developers.openai.com/api/docs/guides/custom-mcp-server): *Plugins → "+" → Add custom MCP server*,
+  Server URL, Authentication *OAuth*, *"I understand and want to continue" → Create as a plugin*, install, use with
+  `@`. Web only; full MCP on Business and Enterprise/Edu (on Business an admin/owner creates it), Pro can connect
+  servers with read/fetch permissions (all tools here are read-only).
+- **Gemini (gemini.google.com)** — [help](https://support.google.com/gemini/answer/17209137):
+  *Settings → Connected Apps* (or *Personal Intelligence → Connected Apps*) → *Custom apps → "Add a custom app"*,
+  enter the URL, *Next*, follow the OAuth page. Google's requirements: 18+, in the US, personal Google account,
+  History on, English only. If Dynamic Client Registration fails, ask the owner for a Client ID/Secret and enter them
+  under *Advanced features → Show more* (see "OAuth administration").
+- **Claude Code**:
+  `claude mcp add --transport http peoplebalkans https://teamsbalkans.teamof.top/mcp --header "Authorization: Bearer <token>"`
+- **Cursor** (`~/.cursor/mcp.json`):
+  `{"mcpServers":{"peoplebalkans":{"url":"https://teamsbalkans.teamof.top/mcp","headers":{"Authorization":"Bearer ${env:PB_TOKEN}"}}}}`
+- **Python**: `streamablehttp_client(url, headers={"Authorization": f"Bearer {token}"})`, or
+  `OAuthClientProvider` (see `mcp/scripts/oauth_e2e.py`).
+
+## Deployment
+
+Requirements: Docker with compose, a reachable Fuseki dataset with the graph, Weaviate with the `PB_*` classes and
+the model gateway, nginx for TLS.
+
+Layout of the deploy directory (example `/opt/peoplebalkans`, nothing of this except `app/` comes from git):
+
+```
+<deploy dir>/
+  .env                 # secrets and settings (chmod 600), template: mcp/.env.example
+  docker-compose.yml   # copy of mcp/deploy/docker-compose.yml
+  app/                 # contents of mcp/ (build context)
+  auth/tokens.json     # SHA-256 hashes of static tokens (mounted read-only)
+  TOKENS.txt           # plain tokens (chmod 600, never mounted, never committed)
+  oauth/               # OAuth SQLite store + form HMAC key (chmod 700)
+```
+
+```bash
+cd <deploy dir>
+mkdir -p auth oauth && chmod 700 oauth
+cp app/deploy/docker-compose.yml docker-compose.yml
+python3 app/scripts/manage_tokens.py generate --count 10 --prefix pb
+docker compose build && docker compose up -d
+docker tag peoplebalkans-mcp:latest peoplebalkans-mcp:$(git -C app rev-parse --short HEAD)   # for rollback
+curl -s http://127.0.0.1:7353/health
+```
+
+The container runs read-only, with `network_mode: host`, bound to `127.0.0.1:7353`, as the host service user
+(`PB_UID`/`PB_GID`). nginx: `mcp/deploy/nginx-teamsbalkans.teamof.top.conf` (HTTP→HTTPS, ACME http-01 webroot,
+proxy with streaming settings). Certificate:
+`certbot certonly --webroot -w /var/www/certbot -d <domain> --deploy-hook "systemctl reload nginx"`.
+All public URLs are derived from `PB_PUBLIC_BASE_URL`; setting it empty disables OAuth (Bearer keeps working).
+
+## Token management
+
+```bash
+cd <deploy dir>
+python3 app/scripts/manage_tokens.py list            # labels and dates, never tokens
+python3 app/scripts/manage_tokens.py add pb-11       # new token appended to TOKENS.txt
+python3 app/scripts/manage_tokens.py revoke pb-03    # removes the hash and the TOKENS.txt line, revokes its OAuth grants
+```
+
+The server re-reads `auth/tokens.json` within ~2 s; no restart needed. Logs contain token labels only.
+
+### OAuth administration
+
+```bash
+A="docker compose run --rm -T pb-mcp python scripts/oauth_admin.py"
+$A list-clients ; $A list-grants [--label pb-03] [--all]
+$A revoke-grant <grant_id> ; $A revoke-label pb-03 ; $A delete-client <client_id> ; $A cleanup --days 7
+# manual Client ID/Secret (e.g. Gemini without DCR); the secret is written to oauth/manual_clients/<id>.txt (0600), never printed
+$A add-client --name Gemini --redirect-uri 'https://oauth-redirect.googleusercontent.com/r/*'
+```
+
+Allowed redirect URIs (default `PB_OAUTH_REDIRECT_ALLOWLIST`), taken from the vendors' documentation:
+Google `https://oauth-redirect{,-sandbox,-test}.googleusercontent.com/{r,a}/*`; Claude
+`https://claude.ai/api/mcp/auth_callback`; ChatGPT `https://chatgpt.com/connector_platform_oauth_redirect` and
+`https://chatgpt.com/connector/oauth/*`; loopback `http://localhost:*/callback`, `http://127.0.0.1:*/callback`.
+
+## Tests
+
+```bash
+cd mcp
+python -m pytest -q -m "not live"          # offline: redaction, SPARQL guard, schema, auth, full OAuth flow
+python -m pytest -q                        # + live tests against Fuseki/Weaviate (needs .env; PB_TEST_TOKEN for the HTTP check)
+python scripts/run_golden.py [--no-llm]    # golden questions (tests/golden.yaml)
+PB_TOKEN=<token> python scripts/mcp_smoke.py https://teamsbalkans.teamof.top/mcp      # e2e with the real MCP client
+PB_TOKEN=<token> python scripts/oauth_e2e.py --url https://teamsbalkans.teamof.top/mcp # e2e OAuth (DCR → consent → refresh → revoke)
+```
+
+On the server, run them inside the container: `docker compose run --rm -T pb-mcp python -m pytest -q`.
+State at v2.1.2: 109 tests pass, golden 24/24.
+
+## Rebuilding the search index
+
+`python mcp/scripts/rebuild_vectors.py` drops and recreates only the `PB_*` classes and reindexes them from Fuseki
+(about 25 minutes; `--dry-run`, `--only PB_EventText`, `--dump file.jsonl`). Loading the graph itself and updating
+nodes are described in the ingest section.
+
+## Ingest: loading and updating nodes
+
+*To be added* — the `ingest/` directory will contain the scripts that load the graph into Fuseki and index it into
+Weaviate, and the procedure for adding and updating nodes.
+
+## Rollback
+
+- Every deploy is tagged `peoplebalkans-mcp:<git sha>`: `PB_TAG=<sha> docker compose up -d --no-build`.
+- Disable OAuth only: empty `PB_PUBLIC_BASE_URL`, `docker compose up -d`.
+- Stop the MCP entirely: `docker compose down` (nothing else is affected).
+- Index: drop the `PB_*` classes (only those) or rebuild them with the script.
+
+## Known limitations
+
+- Read-only by design: the MCP never writes to the graph or the index.
+- `ask` costs model tokens and is limited to 10 requests/min per token; answers are only as good as retrieval.
+- User-facing strings (tool titles, error hints, consent and landing pages) are in Russian.
+- Gemini custom apps are limited by Google to adults in the US with personal accounts and English UI;
+  ChatGPT custom MCP needs Business/Enterprise/Edu (Pro: read/fetch only).
+- The graph is a snapshot; freshness depends on the ingest procedure. Contacts are masked, but source texts
+  may still mention people by name.
+- Pinned to `mcp==1.30.0` (FastMCP API); SDK 2.x renamed it and is not supported yet.

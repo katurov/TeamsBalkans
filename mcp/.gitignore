@@ -1,0 +1,16 @@
+.env
+*.env
+!.env.example
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+reports/
+*.jsonl
+tokens.json
+TOKENS.txt
+oauth/
+*.sqlite
+*.sqlite-*
+manual_clients/

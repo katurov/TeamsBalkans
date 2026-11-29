@@ -1,0 +1,38 @@
+# --- secrets and runtime state (never commit) ---
+.env
+*.env
+!.env.example
+TOKENS.txt
+tokens.json
+auth/
+oauth/
+*.sqlite
+*.sqlite-*
+*.db
+manual_clients/
+form_secret.key
+*.key
+*.pem
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+*credentials*.json
+*secret*.json
+# --- data dumps (the graph is not published here) ---
+*.nt
+*.nq
+*.ttl.gz
+*.nt.gz
+*.trig
+*.jsonl
+dumps/
+data/
+reports/
+# --- python / tooling ---
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.DS_Store

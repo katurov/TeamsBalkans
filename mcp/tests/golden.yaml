@@ -1,0 +1,129 @@
+# Эталонные вопросы PeopleBalkans MCP.
+# Поля: tool, args, и одна или несколько проверок:
+#   top_k: {ids: [...], k: N}      — хотя бы один (any) / все (all: true) id в первых N результатах (results / events)
+#   contains: [...]                 — строки должны встречаться в JSON-ответе
+#   equals: {path: value}           — точечный путь в ответе (a.b.0.c) равен значению (startswith для строк, если prefix: true)
+#   error: code                     — ожидается ошибка с этим кодом
+- id: g01
+  question: "Павел Катуров"
+  tool: search
+  args: {query: "Павел Катуров", type: entity, limit: 5}
+  top_k: {ids: [person_pavel_katurov], k: 1}
+- id: g02
+  question: "Pavel Katurov (латиницей)"
+  tool: search
+  args: {query: "Pavel Katurov", limit: 5}
+  top_k: {ids: [person_pavel_katurov], k: 1}
+- id: g03
+  question: "Доклады Павла Катурова"
+  tool: get_profile
+  args: {id: person_pavel_katurov, detail: full}
+  contains: [talk_2025_08_16_katurov, talk_chetvertoe_evolyutsionnoe_izmenenie, event_2025_03_09_reverse_engineering_meetup, event_money_agent_hackathon_finals_2026]
+- id: g04
+  question: "GITEX AI Belgrade"
+  tool: search
+  args: {query: "GITEX AI Belgrade", limit: 5}
+  top_k: {ids: [event_2027_05_gitex_ai_serbia], k: 3}
+- id: g05
+  question: "Когда и где GITEX AI Belgrade 2027"
+  tool: get_talk
+  args: {id: event_2027_05_gitex_ai_serbia, transcript_blocks: 0}
+  equals: {start: "2027-05-25", end: "2027-05-27", location.0.id: loc_beogradski_sajam}
+- id: g06
+  question: "BLADE ASI"
+  tool: search
+  args: {query: "BLADE ASI", limit: 5}
+  top_k: {ids: [product_blade_asi], k: 3}
+- id: g07
+  question: "Кто производитель BLADE ASI"
+  tool: get_profile
+  args: {id: product_blade_asi}
+  contains: [org_viai_doo_beograd, manufacturer]
+- id: g08
+  question: "Startit"
+  tool: search
+  args: {query: "Startit", type: entity, limit: 5}
+  top_k: {ids: [org_startit], k: 1}
+- id: g09
+  question: "Последние события Startit AI Hub"
+  tool: find_events
+  args: {organizer: "Startit AI Hub", date_to: "2026-11-29", limit: 5, include_talks: false}
+  top_k: {ids: [event_2026_11_04_ai_hub_meetup_42_ai_vs_technical_debt_pt2], k: 3}
+- id: g10
+  question: "События, организованные Startit (по id)"
+  tool: find_events
+  args: {organizer: org_startit, date_from: "2026-11-01", date_to: "2026-11-30", limit: 20}
+  contains: [event_2026_11_04_ai_hub_meetup_42_ai_vs_technical_debt_pt2]
+- id: g11
+  question: "взлом прошивок"
+  tool: search
+  args: {query: "взлом прошивок", limit: 10}
+  top_k: {ids: [event_2026_03_23_voltage_glitching], k: 5}
+- id: g12
+  question: "События про voltage glitching"
+  tool: find_events
+  args: {topic: "voltage glitching", limit: 10}
+  top_k: {ids: [event_2026_03_23_voltage_glitching], k: 3}
+- id: g13
+  question: "Как связаны Павел Катуров и Startit"
+  tool: connections
+  args: {a: person_pavel_katurov, b: org_startit, max_hops: 3}
+  equals: {found: true}
+  contains: [person_pavel_katurov, org_startit]
+- id: g14
+  question: "Startit Novi Sad"
+  tool: search
+  args: {query: "Startit Novi Sad", type: entity, limit: 5}
+  top_k: {ids: [loc_startit_novi_sad], k: 2}
+- id: g15
+  question: "Какие события проходили в Startit Novi Sad"
+  tool: get_profile
+  args: {id: loc_startit_novi_sad, detail: full}
+  contains: [events_here, event_33]
+- id: g16
+  question: "Xecut reverse engineering"
+  tool: search
+  args: {query: "Xecut reverse engineering", type: event, limit: 5}
+  top_k: {ids: [event_2025_03_09_reverse_engineering_meetup], k: 3}
+- id: g17
+  question: "Money Agent Hackathon финал"
+  tool: search
+  args: {query: "Money Agent Hackathon Finals", type: event, limit: 5}
+  top_k: {ids: [event_money_agent_hackathon_finals_2026], k: 3}
+- id: g18
+  question: "Досье по uuid"
+  tool: get_profile
+  args: {id: "c56dde67-abe1-51ed-b864-48fabff15f38"}
+  equals: {id: person_pavel_katurov}
+- id: g19
+  question: "Кто выступал с докладом To AI or Not to AI"
+  tool: get_talk
+  args: {id: talk_2025_08_16_katurov, transcript_blocks: 2}
+  contains: [person_pavel_katurov]
+- id: g20
+  question: "Хакатоны в Нови-Саде в мае 2026"
+  tool: find_events
+  args: {city: "Novi Sad", date_from: "2026-05-01", date_to: "2026-05-31", topic: "hackathon"}
+  contains: [event_33]
+- id: g21
+  question: "Сколько триплетов в графе (ASK/SELECT)"
+  tool: query_sparql
+  args: {query: "SELECT (COUNT(*) AS ?n) WHERE { ?s ?p ?o }"}
+  equals: {rows.0.n: "44995"}
+- id: g22
+  question: "Попытка прочитать тела писем"
+  tool: query_sparql
+  args: {query: "SELECT ?b WHERE { ?s schema:articleBody ?b }"}
+  error: forbidden
+- id: g23
+  question: "Где пройдёт GITEX AI Belgrade 2027 (LLM)"
+  tool: ask
+  llm: true
+  args: {question: "Когда и где пройдёт GITEX AI Belgrade 2027?"}
+  contains: [event_2027_05_gitex_ai_serbia]
+- id: g24
+  question: "Кто делал доклады о voltage glitching (LLM)"
+  tool: ask
+  llm: true
+  args: {question: "Какие воркшопы по взлому прошивок (voltage glitching) проходили в Белграде?"}
+  contains: [event_2026_03_23_voltage_glitching]
