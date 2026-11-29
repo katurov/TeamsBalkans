@@ -88,7 +88,11 @@ Ask the owner for a personal token first. Endpoint: `https://teamsbalkans.teamof
   History on, English only. Leave *Advanced features* empty. Gemini may skip `/register` and start the flow with a
   client ID issued by Google; the server accepts it only together with a Google user-bound redirect URI
   (`https://oauth-redirect.googleusercontent.com/r/user_bound_custom-mcp-…`) and stores it as a public client bound
-  to that single redirect URI after the token is accepted on the consent page. As a fallback, ask the owner for a
+  to that single redirect URI after the token is accepted on the consent page. If the consent page shows a different
+  server's error (for example `{"detail": "Entity not found: …/authorize"}`), the browser resolves the domain to
+  another host (local DNS override on the home router): check `nslookup teamsbalkans.teamof.top`.
+  Never paste the access token into *Client ID* or *Client secret*: the server refuses such a request and the token
+  has to be replaced (`manage_tokens.py revoke` + `add`). As a fallback, ask the owner for a
   Client ID/Secret and enter them under *Advanced features → Show more* (see "OAuth administration").
 - **Claude Code**:
   `claude mcp add --transport http peoplebalkans https://teamsbalkans.teamof.top/mcp --header "Authorization: Bearer <token>"`
@@ -149,6 +153,22 @@ $A list-clients ; $A list-grants [--label pb-03] [--all]
 $A revoke-grant <grant_id> ; $A revoke-label pb-03 ; $A delete-client <client_id> ; $A cleanup --days 7
 # manual Client ID/Secret (e.g. Gemini without DCR); the secret is written to oauth/manual_clients/<id>.txt (0600), never printed
 $A add-client --name Gemini --redirect-uri 'https://oauth-redirect.googleusercontent.com/r/*'
+```
+
+#### OAuth trace
+
+Set `PB_OAUTH_TRACE=1` in `.env` and run `docker compose up -d` to log one JSON line (logger `pb_mcp.oauth.trace`,
+prefix `TRACE`) for every request to `/.well-known/*`, `/register`, `/authorize`, `/token`, `/revoke` and for every
+401/403 answer on `/mcp`: method, path, client IP, User-Agent, headers, query, body, status, response headers and
+body, redirect `Location`. `Authorization`, `Cookie` and `Set-Cookie` are logged only as present; `client_secret`,
+`code`, `code_verifier`, `refresh_token`, `access_token`, the consent-form token, `csrf` and `req` become
+`<len=N sha256:abcd>`; `state` becomes `<len=N>`; `client_id` values other than this server's `pbc_…` IDs or https
+URLs, and any value equal to a live access token, are masked the same way; HTML pages are reduced to their headings
+and visible messages. Independently of the trace, the uvicorn access log keeps only the names of query parameters
+(`/authorize?[response_type,client_id,…]`), never their values.
+
+```bash
+docker compose logs --since 1h pb-mcp | grep ' TRACE ' | cut -d' ' -f6- | jq -c '{path,method,status,ip,ua}'
 ```
 
 Gemini clients created automatically from a Google-issued client ID are listed with source `auto`; remove one with

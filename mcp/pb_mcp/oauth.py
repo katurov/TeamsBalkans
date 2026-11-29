@@ -406,6 +406,19 @@ class OAuthServer:
     def _client_or_auto(self, client_id: str, ru: str):
         return self._client(client_id) or self._auto_client(client_id, ru)
 
+    def _is_static_token(self, value) -> str | None:
+        """Label if `value` is a valid static access token (someone pasted it into a Client ID/Secret field)."""
+        v = str(value or "").strip()
+        return self.static.check(v) if v and not v.startswith("pbc_") else None
+
+    @staticmethod
+    def _cid_for_log(cid) -> str:
+        """Known-format client IDs are logged as is; anything else only as length + SHA-256 prefix."""
+        c = str(cid or "")
+        if re.fullmatch(r"pbc_[0-9a-f]{32}", c) or c.startswith("https://"):
+            return c[:200]
+        return f"<len={len(c)} sha256:{hashlib.sha256(c.encode('utf-8', 'replace')).hexdigest()[:4]}>"
+
     def _client_allows(self, client_row, ru: str) -> bool:
         if not ru or not self.policy.allowed(ru):
             return False
@@ -614,9 +627,15 @@ button.primary{{background:#1a73e8;color:#fff;border-color:#1a73e8}}li{{margin:4
 
     def _validate_authz(self, p: dict):
         """Returns (client_row, redirect_uri) or raises: ('page', msg) or ('redirect', error, desc)."""
+        lab = self._is_static_token(p.get("client_id"))
+        if lab:
+            log.warning("authorize: a static access token (label=%s) was sent as client_id; refused, not stored", lab)
+            raise _PageErr("В поле Client ID вставлен ваш токен доступа. Удалите приложение в клиенте и добавьте заново, "
+                           "оставив Client ID и Client secret пустыми; токен вводится только на этой странице. "
+                           "Сообщите владельцу сервера: этот токен нужно заменить.")
         client = self._client_or_auto(p.get("client_id", ""), p.get("redirect_uri", ""))
         if not client:
-            log.info("authorize unknown client id=%s redirect_host=%s", str(p.get("client_id", ""))[:16],
+            log.info("authorize unknown client id=%s redirect_host=%s", self._cid_for_log(p.get("client_id", "")),
                      (urlsplit(str(p.get("redirect_uri", ""))).netloc or "-")[:80])
             raise _PageErr("Неизвестный client_id. Переподключите коннектор (клиент мог быть удалён).")
         uris = json.loads(client["redirect_uris"])
@@ -740,8 +759,12 @@ button.primary{{background:#1a73e8;color:#fff;border-color:#1a73e8}}li{{margin:4
                 cid, sec = unquote(u), unquote(pw)
             except Exception:
                 raise OAuthError("invalid_client", "bad basic auth", 401)
+        if self._is_static_token(cid) or self._is_static_token(sec):
+            log.warning("token: a static access token was sent as client credentials; refused")
+            raise OAuthError("invalid_client", "client credentials must not be an access token", 401)
         client = self._client(str(cid or ""))
         if not client:
+            log.info("token: unknown client id=%s", self._cid_for_log(cid))
             raise OAuthError("invalid_client", "unknown client", 401)
         if client["secret_hash"]:
             if not sec or not hmac.compare_digest(_h(str(sec)), client["secret_hash"]):

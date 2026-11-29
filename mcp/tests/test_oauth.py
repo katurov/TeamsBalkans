@@ -425,7 +425,7 @@ def test_landing_page_public(env):
 
 
 GEMINI_UB = "https://oauth-redirect.googleusercontent.com/r/user_bound_custom-mcp-5fc3c582fb9067ef38593b78"
-GOOGLE_CID = "mPxxo9-J40UwRu-_Up9pR6qjpPJKF8Bj6n2WFmEqTow"
+GOOGLE_CID = "gEmInI-platform-issued-client-id-000000000aZ"
 
 
 def test_gemini_platform_issued_client(env):
@@ -488,3 +488,20 @@ def test_auto_clients_can_be_disabled(tmp_path):
     c = TestClient(AuthMiddleware(OAuthRouter(Starlette(routes=[]), srv), store, RateLimiter(1000, 1000), srv), base_url=BASE)
     _, ch = pkce()
     assert consent(c, GOOGLE_CID, ch, ru=GEMINI_UB).status_code == 400
+
+
+def test_static_token_pasted_as_client_id(env, caplog):
+    """Seen in production: the user pasted the access token into Gemini's Client ID field."""
+    import logging
+    caplog.set_level(logging.INFO)
+    c, srv, *_ = env
+    _, ch = pkce()
+    r = consent(c, STATIC["pb-01"], ch, ru=GEMINI_UB)
+    assert r.status_code == 400 and "токен доступа" in r.text and STATIC["pb-01"] not in r.text
+    assert srv.db.one("SELECT COUNT(*) n FROM clients")["n"] == 0
+    t = c.post("/token", data={"grant_type": "authorization_code", "code": "x", "code_verifier": "y",
+                               "client_id": STATIC["pb-01"], "client_secret": STATIC["pb-02"]})
+    assert t.status_code == 401 and t.json()["error"] == "invalid_client"
+    consent(c, "some-unknown-client-id-1234567890", ch, ru="https://evil.example/cb")
+    text = "\n".join(rec.getMessage() for rec in caplog.records if not rec.name.startswith("httpx"))
+    assert STATIC["pb-01"] not in text and STATIC["pb-02"] not in text and "some-unknown-client" not in text

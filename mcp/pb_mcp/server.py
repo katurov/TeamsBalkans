@@ -30,6 +30,27 @@ from .auth import AuthMiddleware, RateLimiter, TokenStore
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 logging.getLogger("httpx").setLevel(logging.WARNING)
+
+
+class _AccessLogQueryFilter(logging.Filter):
+    """uvicorn access log: replace the query string with its parameter names (a pasted token or an
+    authorization code must never end up in the log via a URL)."""
+
+    def filter(self, record):
+        try:
+            args = list(record.args)
+            if len(args) >= 3 and isinstance(args[2], str) and "?" in args[2]:
+                from urllib.parse import parse_qsl
+                path, _, q = args[2].partition("?")
+                names = ",".join(dict.fromkeys(k for k, _ in parse_qsl(q, keep_blank_values=True)))[:200]
+                args[2] = f"{path}?[{names}]"
+                record.args = tuple(args)
+        except Exception:
+            pass
+        return True
+
+
+logging.getLogger("uvicorn.access").addFilter(_AccessLogQueryFilter())
 log = logging.getLogger("pb_mcp")
 
 settings = get_settings()
@@ -364,8 +385,10 @@ def build_app(inner_app=None, oauth=None):
     app = inner_app if inner_app is not None else mcp.streamable_http_app()
     if oauth_server is not None:
         app = OAuthRouter(app, oauth_server)
-    return PrefixMiddleware(AuthMiddleware(app, oauth_server.static if oauth_server else token_store, limiter, oauth_server),
-                            settings.forwarded_prefix)
+    from .oauth_trace import TraceMiddleware
+    store = oauth_server.static if oauth_server else token_store
+    app = AuthMiddleware(app, store, limiter, oauth_server)
+    return PrefixMiddleware(TraceMiddleware(app, secret_check=store.check), settings.forwarded_prefix)
 
 
 def main():
