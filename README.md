@@ -15,6 +15,22 @@ Every file and script is described in [FILES.md](FILES.md).
 Public endpoint: **`https://teamsbalkans.teamof.top/mcp`** (Streamable HTTP). Access is by invitation only: the owner
 hands out personal tokens. Landing page with connection instructions: https://teamsbalkans.teamof.top/
 
+## Current status / known issues
+
+> State of the production server (MCP v2.1.6) as of 2026-11-29.
+
+- **Verbose trace logging is ON** (`PB_OAUTH_TRACE=1` in the server `.env`). This is intentional, for debugging
+  client connections: every OAuth step (`/.well-known/*`, `/register`, `/authorize`, `/token`, `/revoke`) and every
+  rejected (401/403) `/mcp` request is logged as a JSON line. Secrets are masked (tokens, codes, client secrets,
+  cookies, Authorization headers). Turn it off with `PB_OAUTH_TRACE=0` and `docker compose up -d` once clients are
+  stable. See [OAuth trace](#oauth-trace).
+- **Mixed response language.** The graph contains Russian, English and Serbian text, so answers may come back in a mix
+  of languages. Ask the client explicitly to answer in a specific language (e.g. "answer in English").
+- **Gemini: remove legacy Gems/skills.** Old Gems, saved instructions or skills that reference the legacy gateway tool
+  names (`get_dossier`, `get_speech_text`, `get_resource_rdf`) make Gemini look for tools that no longer exist and
+  ignore the current ones (`search`, `get_profile`, `find_events`, `connections`, `get_talk`, `ask`,
+  `query_sparql`). Delete them, then start a new chat.
+
 ## Architecture
 
 ```
