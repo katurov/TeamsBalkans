@@ -1,0 +1,31 @@
+GITEX AI Belgrade 2027 patch — expected counts
+==============================================
+Validated locally against a local N-Triples dump (historically after16.nt) (44445 triples) with rdflib 7.6.
+No triples were written to Fuseki.
+
+DELETE DATA triples:          9
+  of which present in after16: 9
+  missing from after16:        0
+INSERT DATA triples:          559
+  already present in after16:  0
+  new triples:                 559
+
+after16 triple count:         44445
+expected count after apply:   44995
+  (after16 - 9 + 559)
+
+Live Fuseki may have changed since after16 (24 Nov 2026). After a live apply,
+compare wc -l of a fresh N-Triples dump against a pre-apply backup, not only
+against these after16 numbers. pyoxigraph dumps also lowercase language tags,
+so compare line counts rather than exact text.
+
+Deleted triples (all 9):
+  <https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://schema.org/name> "GITEX AI Serbia 2027"@en .
+  <https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://schema.org/startDate> "2027-05-24"^^<http://www.w3.org/2001/XMLSchema#date> .
+  <https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://schema.org/location> <https://teamsbalkans.teamof.top/entity/loc_expo_2027_complex_belgrade> .
+  <https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://schema.org/description> "Inaugural Southeast Europe edition of global technology platform GITEX, held in Belgrade in late May 2027 alongside EXPO 2027. Bringing international investors from the US, Europe, and Asia to connect with Serbian and Balkan startups, focusing on AI infrastructure, computing power, data centers, energy, cybersecurity, quantum technologies, and robotics."@en .
+  <https://teamsbalkans.teamof.top/entity/person_peter_brady> <https://schema.org/jobTitle> "GITEX Executive / Platform Representative"@en .
+  <https://teamsbalkans.teamof.top/entity/person_peter_brady> <https://schema.org/worksFor> <https://teamsbalkans.teamof.top/entity/org_gitex_global> .
+  <https://teamsbalkans.teamof.top/entity/person_peter_brady> <https://schema.org/description> "Executive representing global tech platform GITEX, spearheading the expansion of GITEX AI to Serbia and Southeast Europe in 2027."@en .
+  <https://teamsbalkans.teamof.top/entity/loc_beogradski_sajam_hala_5> <https://schema.org/containedInPlace> <https://teamsbalkans.teamof.top/entity/loc_belgrade> .
+  <https://teamsbalkans.teamof.top/entity/org_air_serbia> <https://schema.org/description> "National flag carrier of the Republic of Serbia, official strategic airline partner for GITEX AI Serbia 2027."@en .

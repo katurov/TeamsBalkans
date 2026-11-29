@@ -1,0 +1,587 @@
+# gitex_patch.rq
+# PeopleBalkans SPARQL UPDATE for GITEX AI Belgrade 2027.
+# PREPARED ONLY — do not apply until the user explicitly agrees.
+# Only DELETE DATA / INSERT DATA. Re-running the delete of missing triples is a no-op;
+# re-inserting existing triples is idempotent on Fuseki.
+# Language tags and xsd types follow existing graph conventions.
+# Institutional host of the event (PKS) is kept as schema:partner and stated in the
+# event description: pb:hasHost in this graph is used for *people* who host/emcee events,
+# not for institutional hosts, so it is not used here.
+# Exhibitors are recorded with schema:attendee (schema.org allows Organization);
+# there is no exhibitor predicate in the current graph.
+# Media partners use the existing pb:hasCommunityPartner / pb:communityPartnerOf pair.
+# BLADE is modelled as a schema:Product + schema:Brand of VIAI d.o.o. Beograd
+# (theblade.ai footer: "BLADE ASI - VIAI Product").
+
+DELETE DATA {
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://schema.org/name> "GITEX AI Serbia 2027"@en .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://schema.org/startDate> "2027-05-24"^^<http://www.w3.org/2001/XMLSchema#date> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://schema.org/location> <https://teamsbalkans.teamof.top/entity/loc_expo_2027_complex_belgrade> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://schema.org/description> "Inaugural Southeast Europe edition of global technology platform GITEX, held in Belgrade in late May 2027 alongside EXPO 2027. Bringing international investors from the US, Europe, and Asia to connect with Serbian and Balkan startups, focusing on AI infrastructure, computing power, data centers, energy, cybersecurity, quantum technologies, and robotics."@en .
+<https://teamsbalkans.teamof.top/entity/person_peter_brady> <https://schema.org/jobTitle> "GITEX Executive / Platform Representative"@en .
+<https://teamsbalkans.teamof.top/entity/person_peter_brady> <https://schema.org/worksFor> <https://teamsbalkans.teamof.top/entity/org_gitex_global> .
+<https://teamsbalkans.teamof.top/entity/person_peter_brady> <https://schema.org/description> "Executive representing global tech platform GITEX, spearheading the expansion of GITEX AI to Serbia and Southeast Europe in 2027."@en .
+<https://teamsbalkans.teamof.top/entity/loc_beogradski_sajam_hala_5> <https://schema.org/containedInPlace> <https://teamsbalkans.teamof.top/entity/loc_belgrade> .
+<https://teamsbalkans.teamof.top/entity/org_air_serbia> <https://schema.org/description> "National flag carrier of the Republic of Serbia, official strategic airline partner for GITEX AI Serbia 2027."@en .
+} ;
+INSERT DATA {
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://schema.org/name> "GITEX AI Belgrade 2027"@en .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://schema.org/alternateName> "GITEX AI Serbia 2027"@en .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://schema.org/alternateName> "GITEX AI BELGRADE"@en .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://schema.org/startDate> "2027-05-25"^^<http://www.w3.org/2001/XMLSchema#date> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://schema.org/location> <https://teamsbalkans.teamof.top/entity/loc_beogradski_sajam> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://schema.org/description> "Official technology and business event of EXPO 2027 Belgrade, taking place 25–27 May 2027 at Belgrade Fair (Beogradski sajam). Hosted by the Chamber of Commerce and Industry of Serbia and organised by inD Events FZE, as part of the GITEX global tech and AI network. Connects enterprises, startups, investors and government leaders from Southeast Europe and international markets, with programmes including SEE 100 and SEE Fintech."@en .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://schema.org/url> <https://www.gitexbelgrade.com/> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://schema.org/organizer> <https://teamsbalkans.teamof.top/entity/org_ind_events_fze> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://schema.org/partner> <https://teamsbalkans.teamof.top/entity/org_see_up> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://schema.org/partner> <https://teamsbalkans.teamof.top/entity/org_polish_chamber_of_digital_economy> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://schema.org/partner> <https://teamsbalkans.teamof.top/entity/org_aikbank> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://schema.org/attendee> <https://teamsbalkans.teamof.top/entity/product_blade_asi> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://schema.org/attendee> <https://teamsbalkans.teamof.top/entity/org_algotech> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://schema.org/attendee> <https://teamsbalkans.teamof.top/entity/org_bhag_digital> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://schema.org/attendee> <https://teamsbalkans.teamof.top/entity/org_integra_city> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://schema.org/subEvent> <https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_100> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://schema.org/subEvent> <https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_romania_pavilion> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://teamsbalkans.teamof.top/ontology/hasCommunityPartner> <https://teamsbalkans.teamof.top/entity/org_netokracija> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://teamsbalkans.teamof.top/ontology/hasCommunityPartner> <https://teamsbalkans.teamof.top/entity/org_startup_cafe> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://teamsbalkans.teamof.top/ontology/hasCommunityPartner> <https://teamsbalkans.teamof.top/entity/org_startup_club_skopje> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <https://teamsbalkans.teamof.top/ontology/hasCommunityPartner> <https://teamsbalkans.teamof.top/entity/org_the_recursive> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_bizlife_peter_brady> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_launch_2025> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_air_serbia> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_see_100> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_home> .
+<https://teamsbalkans.teamof.top/entity/loc_beogradski_sajam> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Place> .
+<https://teamsbalkans.teamof.top/entity/loc_beogradski_sajam> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Place> .
+<https://teamsbalkans.teamof.top/entity/loc_beogradski_sajam> <https://schema.org/name> "Belgrade Fair"@en .
+<https://teamsbalkans.teamof.top/entity/loc_beogradski_sajam> <https://schema.org/name> "Beogradski sajam"@sr-Latn .
+<https://teamsbalkans.teamof.top/entity/loc_beogradski_sajam> <https://schema.org/alternateName> "Belgrade Fair Exhibition Complex"@en .
+<https://teamsbalkans.teamof.top/entity/loc_beogradski_sajam> <https://schema.org/containedInPlace> <https://teamsbalkans.teamof.top/entity/loc_belgrade> .
+<https://teamsbalkans.teamof.top/entity/loc_beogradski_sajam> <https://schema.org/address> "Bulevar vojvode Mišića 14, Beograd"@sr-Latn .
+<https://teamsbalkans.teamof.top/entity/loc_beogradski_sajam> <https://teamsbalkans.teamof.top/ontology/city> "Belgrade"@en .
+<https://teamsbalkans.teamof.top/entity/loc_beogradski_sajam> <https://teamsbalkans.teamof.top/ontology/country> "Serbia"@en .
+<https://teamsbalkans.teamof.top/entity/loc_beogradski_sajam> <https://schema.org/identifier> "42be5204-e24a-5214-af30-061e3f0a6dd0" .
+<https://teamsbalkans.teamof.top/entity/loc_beogradski_sajam> <https://teamsbalkans.teamof.top/ontology/uuid> "42be5204-e24a-5214-af30-061e3f0a6dd0" .
+<https://teamsbalkans.teamof.top/entity/loc_beogradski_sajam> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_launch_2025> .
+<https://teamsbalkans.teamof.top/entity/loc_beogradski_sajam> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_air_serbia> .
+<https://teamsbalkans.teamof.top/entity/loc_beogradski_sajam_hala_5> <https://schema.org/containedInPlace> <https://teamsbalkans.teamof.top/entity/loc_beogradski_sajam> .
+<https://teamsbalkans.teamof.top/entity/person_peter_brady> <https://schema.org/jobTitle> "Associate Vice President, Exhibitions"@en .
+<https://teamsbalkans.teamof.top/entity/person_peter_brady> <https://schema.org/worksFor> <https://teamsbalkans.teamof.top/entity/org_ind_events_fze> .
+<https://teamsbalkans.teamof.top/entity/person_peter_brady> <https://schema.org/description> "Associate Vice President, Exhibitions, at inD Events FZE; leads GITEX AI Belgrade and the expansion of the GITEX platform to Serbia and Southeast Europe."@en .
+<https://teamsbalkans.teamof.top/entity/person_peter_brady> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_bizlife_peter_brady> .
+<https://teamsbalkans.teamof.top/entity/org_air_serbia> <https://schema.org/description> "National flag carrier of the Republic of Serbia, official strategic airline partner for GITEX AI Belgrade 2027. One of four airline partners of GITEX worldwide, and the only one in Southeast Europe."@en .
+<https://teamsbalkans.teamof.top/entity/org_air_serbia> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_air_serbia> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_bizlife_peter_brady> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/DocumentDescriptor> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_bizlife_peter_brady> <https://schema.org/name> "BIZLife Interview Questions - Peter Brady, Associate Vice President, Exhibitions, inD"@en .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_bizlife_peter_brady> <https://schema.org/headline> "BIZLife Interview Questions - Peter Brady, Associate Vice President, Exhibitions, inD"@en .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_bizlife_peter_brady> <https://schema.org/url> <https://www.gitexbelgrade.com/bizlife-interview-questions-peter-brady-associate-vice-president-exhibitions-ind> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_bizlife_peter_brady> <https://teamsbalkans.teamof.top/ontology/accessPolicy> <https://teamsbalkans.teamof.top/ontology/Public> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_bizlife_peter_brady> <https://teamsbalkans.teamof.top/ontology/docType> <https://teamsbalkans.teamof.top/ontology/Digital> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_bizlife_peter_brady> <https://schema.org/datePublished> "2026-08-17"^^<http://www.w3.org/2001/XMLSchema#date> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_bizlife_peter_brady> <https://schema.org/identifier> "650ce5c0-3b79-5e23-bc24-a7d348ccbf65" .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_bizlife_peter_brady> <https://teamsbalkans.teamof.top/ontology/uuid> "650ce5c0-3b79-5e23-bc24-a7d348ccbf65" .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_launch_2025> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/DocumentDescriptor> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_launch_2025> <https://schema.org/name> "Global Tech Economy Ushers in GITEX Serbia as Southeast Europe Outruns the World in Tech and AI Ambition"@en .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_launch_2025> <https://schema.org/headline> "Global Tech Economy Ushers in GITEX Serbia as Southeast Europe Outruns the World in Tech and AI Ambition"@en .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_launch_2025> <https://schema.org/url> <https://www.gitexbelgrade.com/global-tech-economy-ushers-in-gitex-serbia-as-southeast-europe-outruns-the-world-in-tech-and-ai-ambition> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_launch_2025> <https://teamsbalkans.teamof.top/ontology/accessPolicy> <https://teamsbalkans.teamof.top/ontology/Public> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_launch_2025> <https://teamsbalkans.teamof.top/ontology/docType> <https://teamsbalkans.teamof.top/ontology/Digital> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_launch_2025> <https://schema.org/datePublished> "2025-10-13"^^<http://www.w3.org/2001/XMLSchema#date> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_launch_2025> <https://schema.org/identifier> "22462e25-70d0-587c-a68d-4eed834fc33e" .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_launch_2025> <https://teamsbalkans.teamof.top/ontology/uuid> "22462e25-70d0-587c-a68d-4eed834fc33e" .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_air_serbia> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/DocumentDescriptor> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_air_serbia> <https://schema.org/name> "GITEX AI Belgrade and Air Serbia join forces to connect Southeast Europe with the global tech economy"@en .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_air_serbia> <https://schema.org/headline> "GITEX AI Belgrade and Air Serbia join forces to connect Southeast Europe with the global tech economy"@en .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_air_serbia> <https://schema.org/url> <https://www.gitexbelgrade.com/gitex-ai-belgrade-and-air-serbia-join-forces-to-connect-southeast-europe-with-the-global-tech-economy> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_air_serbia> <https://teamsbalkans.teamof.top/ontology/accessPolicy> <https://teamsbalkans.teamof.top/ontology/Public> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_air_serbia> <https://teamsbalkans.teamof.top/ontology/docType> <https://teamsbalkans.teamof.top/ontology/Digital> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_air_serbia> <https://schema.org/datePublished> "2026-10-02"^^<http://www.w3.org/2001/XMLSchema#date> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_air_serbia> <https://schema.org/identifier> "86c68dba-2dd0-53ed-b36a-0995b0f49cbd" .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_air_serbia> <https://teamsbalkans.teamof.top/ontology/uuid> "86c68dba-2dd0-53ed-b36a-0995b0f49cbd" .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_see_100> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/DocumentDescriptor> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_see_100> <https://schema.org/name> "Southeast Europe’s top 100 startups gear up to join the world’s biggest tech and AI network"@en .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_see_100> <https://schema.org/headline> "Southeast Europe’s top 100 startups gear up to join the world’s biggest tech and AI network"@en .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_see_100> <https://schema.org/url> <https://www.gitexbelgrade.com/southeast-europes-top-100-startups-gear-up-to-join-the-worlds-biggest-tech-and-ai-network> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_see_100> <https://teamsbalkans.teamof.top/ontology/accessPolicy> <https://teamsbalkans.teamof.top/ontology/Public> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_see_100> <https://teamsbalkans.teamof.top/ontology/docType> <https://teamsbalkans.teamof.top/ontology/Digital> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_see_100> <https://schema.org/datePublished> "2026-10-05"^^<http://www.w3.org/2001/XMLSchema#date> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_see_100> <https://schema.org/identifier> "ad3f6be3-a41a-5741-9426-e5fd14633f3d" .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_see_100> <https://teamsbalkans.teamof.top/ontology/uuid> "ad3f6be3-a41a-5741-9426-e5fd14633f3d" .
+<https://teamsbalkans.teamof.top/entity/doc_theblade_ai> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/DocumentDescriptor> .
+<https://teamsbalkans.teamof.top/entity/doc_theblade_ai> <https://schema.org/name> "BLADE ASI (Autonomous Security Intelligence) — official site"@en .
+<https://teamsbalkans.teamof.top/entity/doc_theblade_ai> <https://schema.org/headline> "BLADE ASI (Autonomous Security Intelligence) — official site"@en .
+<https://teamsbalkans.teamof.top/entity/doc_theblade_ai> <https://schema.org/url> <https://theblade.ai/> .
+<https://teamsbalkans.teamof.top/entity/doc_theblade_ai> <https://teamsbalkans.teamof.top/ontology/accessPolicy> <https://teamsbalkans.teamof.top/ontology/Public> .
+<https://teamsbalkans.teamof.top/entity/doc_theblade_ai> <https://teamsbalkans.teamof.top/ontology/docType> <https://teamsbalkans.teamof.top/ontology/Digital> .
+<https://teamsbalkans.teamof.top/entity/doc_theblade_ai> <https://schema.org/identifier> "f73a19c8-8f23-59d9-bc14-ba2738cad013" .
+<https://teamsbalkans.teamof.top/entity/doc_theblade_ai> <https://teamsbalkans.teamof.top/ontology/uuid> "f73a19c8-8f23-59d9-bc14-ba2738cad013" .
+<https://teamsbalkans.teamof.top/entity/doc_informa_ind_jv_2026> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/DocumentDescriptor> .
+<https://teamsbalkans.teamof.top/entity/doc_informa_ind_jv_2026> <https://schema.org/name> "Informa and DWTC Confirm Partnership Agreement to Create inD, a New Leader in B2B Live Events"@en .
+<https://teamsbalkans.teamof.top/entity/doc_informa_ind_jv_2026> <https://schema.org/headline> "Informa and DWTC Confirm Partnership Agreement to Create inD, a New Leader in B2B Live Events"@en .
+<https://teamsbalkans.teamof.top/entity/doc_informa_ind_jv_2026> <https://schema.org/url> <https://ind-group.com/informa-dwtc-confirm-partnership-agreement-create-ind-new-leader-b2b-live-events/> .
+<https://teamsbalkans.teamof.top/entity/doc_informa_ind_jv_2026> <https://teamsbalkans.teamof.top/ontology/accessPolicy> <https://teamsbalkans.teamof.top/ontology/Public> .
+<https://teamsbalkans.teamof.top/entity/doc_informa_ind_jv_2026> <https://teamsbalkans.teamof.top/ontology/docType> <https://teamsbalkans.teamof.top/ontology/Digital> .
+<https://teamsbalkans.teamof.top/entity/doc_informa_ind_jv_2026> <https://schema.org/datePublished> "2026-01-20"^^<http://www.w3.org/2001/XMLSchema#date> .
+<https://teamsbalkans.teamof.top/entity/doc_informa_ind_jv_2026> <https://schema.org/identifier> "0ab16de1-95ca-5fc4-be66-1780352a16f7" .
+<https://teamsbalkans.teamof.top/entity/doc_informa_ind_jv_2026> <https://teamsbalkans.teamof.top/ontology/uuid> "0ab16de1-95ca-5fc4-be66-1780352a16f7" .
+<https://teamsbalkans.teamof.top/entity/doc_startupcafe_romania_pavilion_2026> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/DocumentDescriptor> .
+<https://teamsbalkans.teamof.top/entity/doc_startupcafe_romania_pavilion_2026> <https://schema.org/name> "Evenimentul GITEX AI ajunge în Serbia, în 2027. România va avea loc dedicat"@ro .
+<https://teamsbalkans.teamof.top/entity/doc_startupcafe_romania_pavilion_2026> <https://schema.org/headline> "Evenimentul GITEX AI ajunge în Serbia, în 2027. România va avea loc dedicat"@ro .
+<https://teamsbalkans.teamof.top/entity/doc_startupcafe_romania_pavilion_2026> <https://schema.org/url> <https://startupcafe.ro/eveniment-gitex-ai-serbia-2027-romania-loc-dedicat-105363> .
+<https://teamsbalkans.teamof.top/entity/doc_startupcafe_romania_pavilion_2026> <https://teamsbalkans.teamof.top/ontology/accessPolicy> <https://teamsbalkans.teamof.top/ontology/Public> .
+<https://teamsbalkans.teamof.top/entity/doc_startupcafe_romania_pavilion_2026> <https://teamsbalkans.teamof.top/ontology/docType> <https://teamsbalkans.teamof.top/ontology/Digital> .
+<https://teamsbalkans.teamof.top/entity/doc_startupcafe_romania_pavilion_2026> <https://schema.org/datePublished> "2026-08-19"^^<http://www.w3.org/2001/XMLSchema#date> .
+<https://teamsbalkans.teamof.top/entity/doc_startupcafe_romania_pavilion_2026> <https://schema.org/identifier> "1e543ca5-3b27-511d-84e4-4cc69652e776" .
+<https://teamsbalkans.teamof.top/entity/doc_startupcafe_romania_pavilion_2026> <https://teamsbalkans.teamof.top/ontology/uuid> "1e543ca5-3b27-511d-84e4-4cc69652e776" .
+<https://teamsbalkans.teamof.top/entity/doc_aries_tm_ppe_2027> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/DocumentDescriptor> .
+<https://teamsbalkans.teamof.top/entity/doc_aries_tm_ppe_2027> <https://schema.org/name> "2027 PPE EVENT CALENDAR | ARIES-TM"@en .
+<https://teamsbalkans.teamof.top/entity/doc_aries_tm_ppe_2027> <https://schema.org/headline> "2027 PPE EVENT CALENDAR | ARIES-TM"@en .
+<https://teamsbalkans.teamof.top/entity/doc_aries_tm_ppe_2027> <https://schema.org/url> <https://www.aries-tm.ro/en/2027-ppe-event-calendar-aries-tm/> .
+<https://teamsbalkans.teamof.top/entity/doc_aries_tm_ppe_2027> <https://teamsbalkans.teamof.top/ontology/accessPolicy> <https://teamsbalkans.teamof.top/ontology/Public> .
+<https://teamsbalkans.teamof.top/entity/doc_aries_tm_ppe_2027> <https://teamsbalkans.teamof.top/ontology/docType> <https://teamsbalkans.teamof.top/ontology/Digital> .
+<https://teamsbalkans.teamof.top/entity/doc_aries_tm_ppe_2027> <https://schema.org/datePublished> "2026-10-22"^^<http://www.w3.org/2001/XMLSchema#date> .
+<https://teamsbalkans.teamof.top/entity/doc_aries_tm_ppe_2027> <https://schema.org/identifier> "84837dd2-6ddd-552a-80ee-e1f630a4ffb7" .
+<https://teamsbalkans.teamof.top/entity/doc_aries_tm_ppe_2027> <https://teamsbalkans.teamof.top/ontology/uuid> "84837dd2-6ddd-552a-80ee-e1f630a4ffb7" .
+<https://teamsbalkans.teamof.top/entity/doc_companywall_viai> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/DocumentDescriptor> .
+<https://teamsbalkans.teamof.top/entity/doc_companywall_viai> <https://schema.org/name> "VIAI d.o.o. — CompanyWall business registry card"@en .
+<https://teamsbalkans.teamof.top/entity/doc_companywall_viai> <https://schema.org/headline> "VIAI d.o.o. — CompanyWall business registry card"@en .
+<https://teamsbalkans.teamof.top/entity/doc_companywall_viai> <https://schema.org/url> <https://www.companywall.rs/firma/viai-doo/MMxBlEZbC> .
+<https://teamsbalkans.teamof.top/entity/doc_companywall_viai> <https://teamsbalkans.teamof.top/ontology/accessPolicy> <https://teamsbalkans.teamof.top/ontology/Public> .
+<https://teamsbalkans.teamof.top/entity/doc_companywall_viai> <https://teamsbalkans.teamof.top/ontology/docType> <https://teamsbalkans.teamof.top/ontology/Digital> .
+<https://teamsbalkans.teamof.top/entity/doc_companywall_viai> <https://schema.org/identifier> "33ae5a89-a22e-5977-95b3-b7634e32a014" .
+<https://teamsbalkans.teamof.top/entity/doc_companywall_viai> <https://teamsbalkans.teamof.top/ontology/uuid> "33ae5a89-a22e-5977-95b3-b7634e32a014" .
+<https://teamsbalkans.teamof.top/entity/doc_nbs_aikbank> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/DocumentDescriptor> .
+<https://teamsbalkans.teamof.top/entity/doc_nbs_aikbank> <https://schema.org/name> "AikBank akcionarsko društvo Beograd — National Bank of Serbia public record"@en .
+<https://teamsbalkans.teamof.top/entity/doc_nbs_aikbank> <https://schema.org/headline> "AikBank akcionarsko društvo Beograd — National Bank of Serbia public record"@en .
+<https://teamsbalkans.teamof.top/entity/doc_nbs_aikbank> <https://schema.org/url> <https://webappcenter.nbs.rs/WebApp/FinInstBank/LegalEntityFinInstitution/Details?id=dc7ae43e-0cb1-4aca-8b08-f83ed1e42281> .
+<https://teamsbalkans.teamof.top/entity/doc_nbs_aikbank> <https://teamsbalkans.teamof.top/ontology/accessPolicy> <https://teamsbalkans.teamof.top/ontology/Public> .
+<https://teamsbalkans.teamof.top/entity/doc_nbs_aikbank> <https://teamsbalkans.teamof.top/ontology/docType> <https://teamsbalkans.teamof.top/ontology/Digital> .
+<https://teamsbalkans.teamof.top/entity/doc_nbs_aikbank> <https://schema.org/identifier> "9287b709-2848-58c2-aa23-2ac8851beaaf" .
+<https://teamsbalkans.teamof.top/entity/doc_nbs_aikbank> <https://teamsbalkans.teamof.top/ontology/uuid> "9287b709-2848-58c2-aa23-2ac8851beaaf" .
+<https://teamsbalkans.teamof.top/entity/doc_algotech_rs> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/DocumentDescriptor> .
+<https://teamsbalkans.teamof.top/entity/doc_algotech_rs> <https://schema.org/name> "O nama — Algotech"@en .
+<https://teamsbalkans.teamof.top/entity/doc_algotech_rs> <https://schema.org/headline> "O nama — Algotech"@en .
+<https://teamsbalkans.teamof.top/entity/doc_algotech_rs> <https://schema.org/url> <https://www.algotech.rs/o-nama/> .
+<https://teamsbalkans.teamof.top/entity/doc_algotech_rs> <https://teamsbalkans.teamof.top/ontology/accessPolicy> <https://teamsbalkans.teamof.top/ontology/Public> .
+<https://teamsbalkans.teamof.top/entity/doc_algotech_rs> <https://teamsbalkans.teamof.top/ontology/docType> <https://teamsbalkans.teamof.top/ontology/Digital> .
+<https://teamsbalkans.teamof.top/entity/doc_algotech_rs> <https://schema.org/identifier> "96d72222-feaf-553d-b26e-d099bd1a1312" .
+<https://teamsbalkans.teamof.top/entity/doc_algotech_rs> <https://teamsbalkans.teamof.top/ontology/uuid> "96d72222-feaf-553d-b26e-d099bd1a1312" .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_home> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/DocumentDescriptor> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_home> <https://schema.org/name> "GITEX AI Belgrade — official homepage"@en .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_home> <https://schema.org/headline> "GITEX AI Belgrade — official homepage"@en .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_home> <https://schema.org/url> <https://www.gitexbelgrade.com/home> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_home> <https://teamsbalkans.teamof.top/ontology/accessPolicy> <https://teamsbalkans.teamof.top/ontology/Public> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_home> <https://teamsbalkans.teamof.top/ontology/docType> <https://teamsbalkans.teamof.top/ontology/Digital> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_home> <https://schema.org/identifier> "40ee42fe-13aa-5afe-b7a0-110f6abc5267" .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_home> <https://teamsbalkans.teamof.top/ontology/uuid> "40ee42fe-13aa-5afe-b7a0-110f6abc5267" .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_integra_turkiye> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/DocumentDescriptor> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_integra_turkiye> <https://schema.org/name> "Minister Kacır charts Türkiye’s next phase of technology growth at GITEX AI Türkiye"@en .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_integra_turkiye> <https://schema.org/headline> "Minister Kacır charts Türkiye’s next phase of technology growth at GITEX AI Türkiye"@en .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_integra_turkiye> <https://schema.org/url> <https://www.gitexbelgrade.com/minister-kacr-charts-trkiyes-next-phase-of-technology-growth-at-gitex-ai-trkiye> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_integra_turkiye> <https://teamsbalkans.teamof.top/ontology/accessPolicy> <https://teamsbalkans.teamof.top/ontology/Public> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_integra_turkiye> <https://teamsbalkans.teamof.top/ontology/docType> <https://teamsbalkans.teamof.top/ontology/Digital> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_integra_turkiye> <https://schema.org/datePublished> "2026-09-08"^^<http://www.w3.org/2001/XMLSchema#date> .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_integra_turkiye> <https://schema.org/identifier> "616c29cc-2073-57c0-a7e1-72638f16df4c" .
+<https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_integra_turkiye> <https://teamsbalkans.teamof.top/ontology/uuid> "616c29cc-2073-57c0-a7e1-72638f16df4c" .
+<https://teamsbalkans.teamof.top/entity/org_ind_events_fze> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_ind_events_fze> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_ind_events_fze> <https://schema.org/name> "inD Events FZE"@en .
+<https://teamsbalkans.teamof.top/entity/org_ind_events_fze> <https://schema.org/alternateName> "inD"@en .
+<https://teamsbalkans.teamof.top/entity/org_ind_events_fze> <https://schema.org/url> <https://ind-group.com/> .
+<https://teamsbalkans.teamof.top/entity/org_ind_events_fze> <https://schema.org/legalName> "inD Events FZE"@en .
+<https://teamsbalkans.teamof.top/entity/org_ind_events_fze> <https://schema.org/address> "Dubai International Convention and Exhibition Centre, Sheikh Zayed Road, Convention Gate, P.O. Box 9292, Dubai, UAE"@en .
+<https://teamsbalkans.teamof.top/entity/org_ind_events_fze> <https://teamsbalkans.teamof.top/ontology/country> "United Arab Emirates"@en .
+<https://teamsbalkans.teamof.top/entity/org_ind_events_fze> <https://teamsbalkans.teamof.top/ontology/city> "Dubai"@en .
+<https://teamsbalkans.teamof.top/entity/org_ind_events_fze> <https://schema.org/description> "B2B live-events joint venture of Informa Group PLC (52%) and Dubai World Trade Centre (48%), created by agreement dated 20 January 2026 (first announced March 2025). Pronounced “indee”. Legal organiser and website owner of GITEX AI Belgrade; contracts for events after September 2026 are issued under inD Events FZE. Headquartered in Dubai. Portfolio includes GITEX, Gulfood, WHX, Dubai Airshow and GISEC. A subsidiary of Informa PLC for accounting consolidation."@en .
+<https://teamsbalkans.teamof.top/entity/org_ind_events_fze> <https://schema.org/identifier> "3d767bfe-bfaf-5020-adf5-7a80ba740959" .
+<https://teamsbalkans.teamof.top/entity/org_ind_events_fze> <https://teamsbalkans.teamof.top/ontology/uuid> "3d767bfe-bfaf-5020-adf5-7a80ba740959" .
+<https://teamsbalkans.teamof.top/entity/org_ind_events_fze> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_informa_ind_jv_2026> .
+<https://teamsbalkans.teamof.top/entity/org_ind_events_fze> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_air_serbia> .
+<https://teamsbalkans.teamof.top/entity/org_ind_events_fze> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_bizlife_peter_brady> .
+<https://teamsbalkans.teamof.top/entity/org_dwtc> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_dwtc> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_dwtc> <https://schema.org/name> "Dubai World Trade Centre"@en .
+<https://teamsbalkans.teamof.top/entity/org_dwtc> <https://schema.org/alternateName> "DWTC"@en .
+<https://teamsbalkans.teamof.top/entity/org_dwtc> <https://schema.org/url> <https://www.dwtc.com/> .
+<https://teamsbalkans.teamof.top/entity/org_dwtc> <https://teamsbalkans.teamof.top/ontology/country> "United Arab Emirates"@en .
+<https://teamsbalkans.teamof.top/entity/org_dwtc> <https://teamsbalkans.teamof.top/ontology/city> "Dubai"@en .
+<https://teamsbalkans.teamof.top/entity/org_dwtc> <https://schema.org/description> "UAE events venue and business enabler. Co-owner (48%) of the inD Events FZE joint venture with Informa. Named, with KAOUN International, as organiser of GITEX SERBIA – EXPO Edition in the October 2025 launch announcement."@en .
+<https://teamsbalkans.teamof.top/entity/org_dwtc> <https://schema.org/identifier> "92803fef-519a-5f23-bceb-1641cd39acff" .
+<https://teamsbalkans.teamof.top/entity/org_dwtc> <https://teamsbalkans.teamof.top/ontology/uuid> "92803fef-519a-5f23-bceb-1641cd39acff" .
+<https://teamsbalkans.teamof.top/entity/org_dwtc> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_informa_ind_jv_2026> .
+<https://teamsbalkans.teamof.top/entity/org_dwtc> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_launch_2025> .
+<https://teamsbalkans.teamof.top/entity/org_kaoun_international> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_kaoun_international> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_kaoun_international> <https://schema.org/name> "KAOUN International"@en .
+<https://teamsbalkans.teamof.top/entity/org_kaoun_international> <https://schema.org/alternateName> "Kaoun International FZE"@en .
+<https://teamsbalkans.teamof.top/entity/org_kaoun_international> <https://teamsbalkans.teamof.top/ontology/country> "United Arab Emirates"@en .
+<https://teamsbalkans.teamof.top/entity/org_kaoun_international> <https://teamsbalkans.teamof.top/ontology/city> "Dubai"@en .
+<https://teamsbalkans.teamof.top/entity/org_kaoun_international> <https://schema.org/description> "International events company set up in 2022 (the name comes from the Arabic for “universe”), led by CEO Trixie LohMirmand. Organised GITEX editions internationally and was named, with DWTC, as organiser of the October 2025 GITEX Serbia launch. Older official texts call it a wholly owned subsidiary of DWTC; a May 2026 translation of GITEX organiser terms describes it as wholly owned by inD Events FZE. Current parent is therefore uncertain and is not recorded as a formal parentOrganization triple."@en .
+<https://teamsbalkans.teamof.top/entity/org_kaoun_international> <https://schema.org/identifier> "0577857b-6b9f-5ebc-9766-f41151120002" .
+<https://teamsbalkans.teamof.top/entity/org_kaoun_international> <https://teamsbalkans.teamof.top/ontology/uuid> "0577857b-6b9f-5ebc-9766-f41151120002" .
+<https://teamsbalkans.teamof.top/entity/org_kaoun_international> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_launch_2025> .
+<https://teamsbalkans.teamof.top/entity/org_kaoun_international> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_informa_ind_jv_2026> .
+<https://teamsbalkans.teamof.top/entity/org_informa> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_informa> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_informa> <https://schema.org/name> "Informa Group PLC"@en .
+<https://teamsbalkans.teamof.top/entity/org_informa> <https://schema.org/alternateName> "Informa"@en .
+<https://teamsbalkans.teamof.top/entity/org_informa> <https://schema.org/url> <https://www.informa.com/> .
+<https://teamsbalkans.teamof.top/entity/org_informa> <https://schema.org/description> "International B2B events, digital services and academic markets group, listed on the London Stock Exchange. Majority partner (52%) in inD Events FZE with Dubai World Trade Centre (48%), agreement dated 20 January 2026. inD is fully consolidated within the Informa Group."@en .
+<https://teamsbalkans.teamof.top/entity/org_informa> <https://schema.org/identifier> "a5bf3bc1-b577-5079-8802-e240f000f6c7" .
+<https://teamsbalkans.teamof.top/entity/org_informa> <https://teamsbalkans.teamof.top/ontology/uuid> "a5bf3bc1-b577-5079-8802-e240f000f6c7" .
+<https://teamsbalkans.teamof.top/entity/org_informa> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_informa_ind_jv_2026> .
+<https://teamsbalkans.teamof.top/entity/org_aikbank> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_aikbank> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_aikbank> <https://schema.org/name> "AikBank"@en .
+<https://teamsbalkans.teamof.top/entity/org_aikbank> <https://schema.org/legalName> "AikBank akcionarsko društvo Beograd"@sr-Latn .
+<https://teamsbalkans.teamof.top/entity/org_aikbank> <https://schema.org/alternateName> "AikBank ad Beograd"@sr-Latn .
+<https://teamsbalkans.teamof.top/entity/org_aikbank> <https://schema.org/alternateName> "AIK Banka"@sr-Latn .
+<https://teamsbalkans.teamof.top/entity/org_aikbank> <https://schema.org/alternateName> "AiKBank"@en .
+<https://teamsbalkans.teamof.top/entity/org_aikbank> <https://schema.org/url> <https://www.aikbank.rs/> .
+<https://teamsbalkans.teamof.top/entity/org_aikbank> <https://schema.org/taxID> "100618836" .
+<https://teamsbalkans.teamof.top/entity/org_aikbank> <https://schema.org/address> "Bulevar Arsenija Čarnojevića 59a, 11070 Belgrade (Novi Beograd)"@sr-Latn .
+<https://teamsbalkans.teamof.top/entity/org_aikbank> <https://teamsbalkans.teamof.top/ontology/country> "Serbia"@en .
+<https://teamsbalkans.teamof.top/entity/org_aikbank> <https://teamsbalkans.teamof.top/ontology/city> "Belgrade"@en .
+<https://teamsbalkans.teamof.top/entity/org_aikbank> <https://schema.org/description> "Largest privately owned domestic bank in Serbia (systemic bank). Legal name AikBank akcionarsko društvo Beograd; abbreviated AikBank ad Beograd. Formerly Agroindustrijsko komercijalna banka “AIK Banka” a.d. Beograd; the name and registered seat were changed on 28 March 2025 (legal effect 29 March 2025). Matični broj 06876366, PIB 100618836 (National Bank of Serbia public register). Part of AikGroup. Powers the SEE Fintech category at GITEX AI Belgrade 2027 (spelled AiKBank / AikBank on GITEX pages)."@en .
+<https://teamsbalkans.teamof.top/entity/org_aikbank> <https://schema.org/identifier> "3952b153-ee20-5a4b-9fce-c0c77ab9e2dd" .
+<https://teamsbalkans.teamof.top/entity/org_aikbank> <https://teamsbalkans.teamof.top/ontology/uuid> "3952b153-ee20-5a4b-9fce-c0c77ab9e2dd" .
+<https://teamsbalkans.teamof.top/entity/org_aikbank> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_nbs_aikbank> .
+<https://teamsbalkans.teamof.top/entity/org_aikbank> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_see_100> .
+<https://teamsbalkans.teamof.top/entity/org_algotech> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_algotech> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_algotech> <https://schema.org/name> "Algotech"@en .
+<https://teamsbalkans.teamof.top/entity/org_algotech> <https://schema.org/legalName> "Algotech d.o.o. Beograd"@sr-Latn .
+<https://teamsbalkans.teamof.top/entity/org_algotech> <https://schema.org/url> <https://www.algotech.rs/> .
+<https://teamsbalkans.teamof.top/entity/org_algotech> <https://schema.org/foundingDate> "1992"^^<http://www.w3.org/2001/XMLSchema#gYear> .
+<https://teamsbalkans.teamof.top/entity/org_algotech> <https://schema.org/address> "Tošin bunar 272A, 4. sprat, 11070 Beograd"@sr-Latn .
+<https://teamsbalkans.teamof.top/entity/org_algotech> <https://teamsbalkans.teamof.top/ontology/country> "Serbia"@en .
+<https://teamsbalkans.teamof.top/entity/org_algotech> <https://teamsbalkans.teamof.top/ontology/city> "Belgrade"@en .
+<https://teamsbalkans.teamof.top/entity/org_algotech> <https://schema.org/founder> <https://teamsbalkans.teamof.top/entity/person_aleksandar_bakoc> .
+<https://teamsbalkans.teamof.top/entity/org_algotech> <https://schema.org/description> "Regional ICT company founded in Serbia in 1992, exhibiting at GITEX AI Belgrade 2027 to mark its 35th anniversary. Offers AI voicebots and chatbots, contact centres, sentiment analysis, automation, networking, security, audiovisual and data intelligence. Official site lists operations in Serbia and several other European countries; the exhibitor of record is Algotech d.o.o. Beograd, not the Romanian or Czech sister companies."@en .
+<https://teamsbalkans.teamof.top/entity/org_algotech> <https://schema.org/identifier> "f3ba1f7a-991e-52d0-abcc-5540bd6cc228" .
+<https://teamsbalkans.teamof.top/entity/org_algotech> <https://teamsbalkans.teamof.top/ontology/uuid> "f3ba1f7a-991e-52d0-abcc-5540bd6cc228" .
+<https://teamsbalkans.teamof.top/entity/org_algotech> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_algotech_rs> .
+<https://teamsbalkans.teamof.top/entity/org_viai_doo_beograd> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_viai_doo_beograd> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_viai_doo_beograd> <https://schema.org/name> "VIAI d.o.o. Beograd"@sr-Latn .
+<https://teamsbalkans.teamof.top/entity/org_viai_doo_beograd> <https://schema.org/legalName> "VIAI d.o.o. Beograd"@sr-Latn .
+<https://teamsbalkans.teamof.top/entity/org_viai_doo_beograd> <https://schema.org/alternateName> "VIAI"@en .
+<https://teamsbalkans.teamof.top/entity/org_viai_doo_beograd> <https://schema.org/brand> <https://teamsbalkans.teamof.top/entity/product_blade_asi> .
+<https://teamsbalkans.teamof.top/entity/org_viai_doo_beograd> <https://schema.org/taxID> "114392640" .
+<https://teamsbalkans.teamof.top/entity/org_viai_doo_beograd> <https://schema.org/foundingDate> "2024-05-30"^^<http://www.w3.org/2001/XMLSchema#date> .
+<https://teamsbalkans.teamof.top/entity/org_viai_doo_beograd> <https://schema.org/address> "Mike Alasa 5A, Stari grad, Beograd"@sr-Latn .
+<https://teamsbalkans.teamof.top/entity/org_viai_doo_beograd> <https://schema.org/sameAs> <https://www.linkedin.com/company/viai-d-o-o/> .
+<https://teamsbalkans.teamof.top/entity/org_viai_doo_beograd> <https://teamsbalkans.teamof.top/ontology/country> "Serbia"@en .
+<https://teamsbalkans.teamof.top/entity/org_viai_doo_beograd> <https://teamsbalkans.teamof.top/ontology/city> "Belgrade"@en .
+<https://teamsbalkans.teamof.top/entity/org_viai_doo_beograd> <https://schema.org/description> "Serbian technology company (d.o.o.) registered in Belgrade, Stari Grad, on 30 May 2024. Matični broj 22016920, PIB 114392640. Legal entity behind the BLADE ASI (Autonomous Security Intelligence) product; the official product site footer reads “BLADE ASI - VIAI Product” and links to the company’s LinkedIn page. The domain viai.rs is not used as a public marketing site."@en .
+<https://teamsbalkans.teamof.top/entity/org_viai_doo_beograd> <https://schema.org/identifier> "e0e6cc57-3526-5ba7-8493-dde1632f83cf" .
+<https://teamsbalkans.teamof.top/entity/org_viai_doo_beograd> <https://teamsbalkans.teamof.top/ontology/uuid> "e0e6cc57-3526-5ba7-8493-dde1632f83cf" .
+<https://teamsbalkans.teamof.top/entity/org_viai_doo_beograd> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_companywall_viai> .
+<https://teamsbalkans.teamof.top/entity/org_viai_doo_beograd> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_theblade_ai> .
+<https://teamsbalkans.teamof.top/entity/product_blade_asi> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Product> .
+<https://teamsbalkans.teamof.top/entity/product_blade_asi> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Brand> .
+<https://teamsbalkans.teamof.top/entity/product_blade_asi> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Product> .
+<https://teamsbalkans.teamof.top/entity/product_blade_asi> <https://schema.org/name> "BLADE ASI (Autonomous Security Intelligence)"@en .
+<https://teamsbalkans.teamof.top/entity/product_blade_asi> <https://schema.org/alternateName> "BLADE"@en .
+<https://teamsbalkans.teamof.top/entity/product_blade_asi> <https://schema.org/alternateName> "BLADE ASI"@en .
+<https://teamsbalkans.teamof.top/entity/product_blade_asi> <https://schema.org/url> <https://theblade.ai/> .
+<https://teamsbalkans.teamof.top/entity/product_blade_asi> <https://schema.org/manufacturer> <https://teamsbalkans.teamof.top/entity/org_viai_doo_beograd> .
+<https://teamsbalkans.teamof.top/entity/product_blade_asi> <https://schema.org/brand> <https://teamsbalkans.teamof.top/entity/product_blade_asi> .
+<https://teamsbalkans.teamof.top/entity/product_blade_asi> <https://teamsbalkans.teamof.top/ontology/country> "Serbia"@en .
+<https://teamsbalkans.teamof.top/entity/product_blade_asi> <https://teamsbalkans.teamof.top/ontology/city> "Belgrade"@en .
+<https://teamsbalkans.teamof.top/entity/product_blade_asi> <https://schema.org/description> "Product of VIAI d.o.o. Beograd: a next-generation SIEM analysis / AI-native autonomous security intelligence platform. It reduces log noise (the company states by up to 99%), detects and predicts potential threats, and is designed to let SOC teams perform complex investigations in seconds. Founded as a Belgrade cybersecurity startup in 2024; exhibitor at GITEX AI Belgrade 2027 after a Supernova All-Stars final at GITEX AI EUROPE 2026 in Berlin. CEO and co-founder: Bojana Ličina."@en .
+<https://teamsbalkans.teamof.top/entity/product_blade_asi> <https://schema.org/identifier> "a2a2ce45-d1eb-562f-8dca-6f83500b2f5c" .
+<https://teamsbalkans.teamof.top/entity/product_blade_asi> <https://teamsbalkans.teamof.top/ontology/uuid> "a2a2ce45-d1eb-562f-8dca-6f83500b2f5c" .
+<https://teamsbalkans.teamof.top/entity/product_blade_asi> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_theblade_ai> .
+<https://teamsbalkans.teamof.top/entity/org_see_up> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_see_up> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_see_up> <https://schema.org/name> "SEE UP"@en .
+<https://teamsbalkans.teamof.top/entity/org_see_up> <https://schema.org/alternateName> "SEE UP Accelerator"@en .
+<https://teamsbalkans.teamof.top/entity/org_see_up> <https://schema.org/description> "Described on the GITEX AI Belgrade site as the first private accelerator in the Balkans. Ecosystem partner of GITEX AI Belgrade 2027 and a supporting partner of the SEE 100 programme. Founder and CEO: Dušan Obradović."@en .
+<https://teamsbalkans.teamof.top/entity/org_see_up> <https://schema.org/identifier> "2a9c68e7-b7ce-59b5-8d71-e4c9a26fffb5" .
+<https://teamsbalkans.teamof.top/entity/org_see_up> <https://teamsbalkans.teamof.top/ontology/uuid> "2a9c68e7-b7ce-59b5-8d71-e4c9a26fffb5" .
+<https://teamsbalkans.teamof.top/entity/org_see_up> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_see_100> .
+<https://teamsbalkans.teamof.top/entity/org_polish_chamber_of_digital_economy> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_polish_chamber_of_digital_economy> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_polish_chamber_of_digital_economy> <https://schema.org/name> "Polish Chamber of Digital Economy"@en .
+<https://teamsbalkans.teamof.top/entity/org_polish_chamber_of_digital_economy> <https://schema.org/alternateName> "Chamber of Digital Economy"@en .
+<https://teamsbalkans.teamof.top/entity/org_polish_chamber_of_digital_economy> <https://teamsbalkans.teamof.top/ontology/country> "Poland"@en .
+<https://teamsbalkans.teamof.top/entity/org_polish_chamber_of_digital_economy> <https://schema.org/description> "Ecosystem partner of GITEX AI Belgrade 2027, confirmed on the official event homepage (logo and latest-news ticker)."@en .
+<https://teamsbalkans.teamof.top/entity/org_polish_chamber_of_digital_economy> <https://schema.org/identifier> "7f1fa67e-c0f3-5535-a8ea-c68062664bd2" .
+<https://teamsbalkans.teamof.top/entity/org_polish_chamber_of_digital_economy> <https://teamsbalkans.teamof.top/ontology/uuid> "7f1fa67e-c0f3-5535-a8ea-c68062664bd2" .
+<https://teamsbalkans.teamof.top/entity/org_polish_chamber_of_digital_economy> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_home> .
+<https://teamsbalkans.teamof.top/entity/org_bhag_digital> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_bhag_digital> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_bhag_digital> <https://schema.org/name> "BHAG DIGITAL"@en .
+<https://teamsbalkans.teamof.top/entity/org_bhag_digital> <https://teamsbalkans.teamof.top/ontology/country> "United Arab Emirates"@en .
+<https://teamsbalkans.teamof.top/entity/org_bhag_digital> <https://teamsbalkans.teamof.top/ontology/city> "Dubai"@en .
+<https://teamsbalkans.teamof.top/entity/org_bhag_digital> <https://schema.org/description> "International tech company from Dubai; confirmed a stand at GITEX AI Belgrade 2027 (official homepage latest-news ticker)."@en .
+<https://teamsbalkans.teamof.top/entity/org_bhag_digital> <https://schema.org/identifier> "ef65b9b9-1686-5abe-b258-6f54ec43b86e" .
+<https://teamsbalkans.teamof.top/entity/org_bhag_digital> <https://teamsbalkans.teamof.top/ontology/uuid> "ef65b9b9-1686-5abe-b258-6f54ec43b86e" .
+<https://teamsbalkans.teamof.top/entity/org_bhag_digital> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_home> .
+<https://teamsbalkans.teamof.top/entity/org_integra_city> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_integra_city> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_integra_city> <https://schema.org/name> "INTEGRA CITY"@en .
+<https://teamsbalkans.teamof.top/entity/org_integra_city> <https://teamsbalkans.teamof.top/ontology/country> "United Arab Emirates"@en .
+<https://teamsbalkans.teamof.top/entity/org_integra_city> <https://teamsbalkans.teamof.top/ontology/city> "Dubai"@en .
+<https://teamsbalkans.teamof.top/entity/org_integra_city> <https://schema.org/description> "Dubai-headquartered technology integrator specialising in digital government and smart urban environments. At GITEX AI Türkiye it signed MoUs to participate at GITEX AI Belgrade (25–27 May 2027) and GITEX AI Kazakhstan (7–8 June 2027)."@en .
+<https://teamsbalkans.teamof.top/entity/org_integra_city> <https://schema.org/identifier> "ca8fe470-f139-5f00-96f0-24798b0dcee7" .
+<https://teamsbalkans.teamof.top/entity/org_integra_city> <https://teamsbalkans.teamof.top/ontology/uuid> "ca8fe470-f139-5f00-96f0-24798b0dcee7" .
+<https://teamsbalkans.teamof.top/entity/org_integra_city> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_integra_turkiye> .
+<https://teamsbalkans.teamof.top/entity/org_netokracija> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_netokracija> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_netokracija> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/NewsMediaOrganization> .
+<https://teamsbalkans.teamof.top/entity/org_netokracija> <https://schema.org/name> "Netokracija"@en .
+<https://teamsbalkans.teamof.top/entity/org_netokracija> <https://schema.org/legalName> "NETOKRACIJA d.o.o."@hr .
+<https://teamsbalkans.teamof.top/entity/org_netokracija> <https://schema.org/url> <https://www.netokracija.com/> .
+<https://teamsbalkans.teamof.top/entity/org_netokracija> <https://schema.org/address> "Hinka Wuertha 4, 10000 Zagreb"@hr .
+<https://teamsbalkans.teamof.top/entity/org_netokracija> <https://teamsbalkans.teamof.top/ontology/country> "Croatia"@en .
+<https://teamsbalkans.teamof.top/entity/org_netokracija> <https://teamsbalkans.teamof.top/ontology/city> "Zagreb"@en .
+<https://teamsbalkans.teamof.top/entity/org_netokracija> <https://schema.org/description> "Leading regional digital-business, startup and marketing magazine for Southeast Europe, founded in 2009. Legal publisher NETOKRACIJA d.o.o., Zagreb; Serbian edition at netokracija.rs. SEE 100 supporting partner and media partner of GITEX AI Belgrade 2027."@en .
+<https://teamsbalkans.teamof.top/entity/org_netokracija> <https://schema.org/identifier> "743b94db-edd7-566d-ad40-8299cb6cae03" .
+<https://teamsbalkans.teamof.top/entity/org_netokracija> <https://teamsbalkans.teamof.top/ontology/uuid> "743b94db-edd7-566d-ad40-8299cb6cae03" .
+<https://teamsbalkans.teamof.top/entity/org_netokracija> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_see_100> .
+<https://teamsbalkans.teamof.top/entity/org_startup_cafe> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_startup_cafe> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_startup_cafe> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/NewsMediaOrganization> .
+<https://teamsbalkans.teamof.top/entity/org_startup_cafe> <https://schema.org/name> "StartupCafe"@en .
+<https://teamsbalkans.teamof.top/entity/org_startup_cafe> <https://schema.org/alternateName> "Startup Cafe"@en .
+<https://teamsbalkans.teamof.top/entity/org_startup_cafe> <https://schema.org/url> <https://startupcafe.ro/> .
+<https://teamsbalkans.teamof.top/entity/org_startup_cafe> <https://teamsbalkans.teamof.top/ontology/country> "Romania"@en .
+<https://teamsbalkans.teamof.top/entity/org_startup_cafe> <https://schema.org/description> "Romanian news platform for entrepreneurs and startups, covering funding, policy and technology. SEE 100 supporting partner and media partner of GITEX AI Belgrade 2027."@en .
+<https://teamsbalkans.teamof.top/entity/org_startup_cafe> <https://schema.org/identifier> "a690a146-951e-57ec-97c0-fad02ab3a24c" .
+<https://teamsbalkans.teamof.top/entity/org_startup_cafe> <https://teamsbalkans.teamof.top/ontology/uuid> "a690a146-951e-57ec-97c0-fad02ab3a24c" .
+<https://teamsbalkans.teamof.top/entity/org_startup_cafe> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_see_100> .
+<https://teamsbalkans.teamof.top/entity/org_startup_cafe> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_startupcafe_romania_pavilion_2026> .
+<https://teamsbalkans.teamof.top/entity/org_startup_club_skopje> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_startup_club_skopje> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_startup_club_skopje> <https://schema.org/name> "Startup Club Skopje"@en .
+<https://teamsbalkans.teamof.top/entity/org_startup_club_skopje> <https://schema.org/url> <https://startupclubskopje.com/> .
+<https://teamsbalkans.teamof.top/entity/org_startup_club_skopje> <https://schema.org/address> "3rd Macedonian Brigade Blvd 60, Skopje 1000"@en .
+<https://teamsbalkans.teamof.top/entity/org_startup_club_skopje> <https://teamsbalkans.teamof.top/ontology/country> "North Macedonia"@en .
+<https://teamsbalkans.teamof.top/entity/org_startup_club_skopje> <https://teamsbalkans.teamof.top/ontology/city> "Skopje"@en .
+<https://teamsbalkans.teamof.top/entity/org_startup_club_skopje> <https://schema.org/description> "Skopje startup community and incubator (“where successful startups mentor the next generation”), with free coworking and founder programmes. SEE 100 supporting partner of GITEX AI Belgrade 2027."@en .
+<https://teamsbalkans.teamof.top/entity/org_startup_club_skopje> <https://schema.org/identifier> "ef65f756-e7f5-5f77-8ca9-99f836b74e7f" .
+<https://teamsbalkans.teamof.top/entity/org_startup_club_skopje> <https://teamsbalkans.teamof.top/ontology/uuid> "ef65f756-e7f5-5f77-8ca9-99f836b74e7f" .
+<https://teamsbalkans.teamof.top/entity/org_startup_club_skopje> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_see_100> .
+<https://teamsbalkans.teamof.top/entity/org_the_recursive> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_the_recursive> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_the_recursive> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/NewsMediaOrganization> .
+<https://teamsbalkans.teamof.top/entity/org_the_recursive> <https://schema.org/name> "The Recursive"@en .
+<https://teamsbalkans.teamof.top/entity/org_the_recursive> <https://schema.org/legalName> "RECURSIVE MEDIA AD"@en .
+<https://teamsbalkans.teamof.top/entity/org_the_recursive> <https://schema.org/alternateName> "РЕКУРСИВ МЕДИЯ"@bg .
+<https://teamsbalkans.teamof.top/entity/org_the_recursive> <https://schema.org/url> <https://www.therecursive.com/> .
+<https://teamsbalkans.teamof.top/entity/org_the_recursive> <https://schema.org/address> "Cherni Vrah Blvd 51, Building 4, Floor 3, Office 307, 1407 Sofia"@en .
+<https://teamsbalkans.teamof.top/entity/org_the_recursive> <https://teamsbalkans.teamof.top/ontology/country> "Bulgaria"@en .
+<https://teamsbalkans.teamof.top/entity/org_the_recursive> <https://teamsbalkans.teamof.top/ontology/city> "Sofia"@en .
+<https://teamsbalkans.teamof.top/entity/org_the_recursive> <https://schema.org/description> "Independent media and market-intelligence group covering tech and startup ecosystems in Central and Eastern / Southeast Europe, founded in 2021. Bulgarian legal entity RECURSIVE MEDIA AD, UIC 206399921, Sofia. SEE 100 supporting partner and media partner of GITEX AI Belgrade 2027."@en .
+<https://teamsbalkans.teamof.top/entity/org_the_recursive> <https://schema.org/identifier> "fcbd5219-927d-5dda-ba73-b81d7c89f824" .
+<https://teamsbalkans.teamof.top/entity/org_the_recursive> <https://teamsbalkans.teamof.top/ontology/uuid> "fcbd5219-927d-5dda-ba73-b81d7c89f824" .
+<https://teamsbalkans.teamof.top/entity/org_the_recursive> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_see_100> .
+<https://teamsbalkans.teamof.top/entity/org_aries> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_aries> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_aries> <https://schema.org/name> "ARIES"@en .
+<https://teamsbalkans.teamof.top/entity/org_aries> <https://schema.org/legalName> "Asociația Română pentru Industria Electronică și Software"@ro .
+<https://teamsbalkans.teamof.top/entity/org_aries> <https://schema.org/alternateName> "Romanian Association for the Electronic and Software Industry"@en .
+<https://teamsbalkans.teamof.top/entity/org_aries> <https://teamsbalkans.teamof.top/ontology/country> "Romania"@en .
+<https://teamsbalkans.teamof.top/entity/org_aries> <https://schema.org/description> "Romanian Association for the Electronic and Software Industry. Together with ARICE, and presented through Romania IT, it is organising Romania’s national pavilion at GITEX AI Belgrade 2027."@en .
+<https://teamsbalkans.teamof.top/entity/org_aries> <https://schema.org/identifier> "bdc75b34-f1ee-5287-95d0-307890f36ec5" .
+<https://teamsbalkans.teamof.top/entity/org_aries> <https://teamsbalkans.teamof.top/ontology/uuid> "bdc75b34-f1ee-5287-95d0-307890f36ec5" .
+<https://teamsbalkans.teamof.top/entity/org_aries> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_startupcafe_romania_pavilion_2026> .
+<https://teamsbalkans.teamof.top/entity/org_aries> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_aries_tm_ppe_2027> .
+<https://teamsbalkans.teamof.top/entity/org_arice> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_arice> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_arice> <https://schema.org/name> "ARICE"@en .
+<https://teamsbalkans.teamof.top/entity/org_arice> <https://schema.org/legalName> "Agenția Română pentru Investiții și Comerț Exterior"@ro .
+<https://teamsbalkans.teamof.top/entity/org_arice> <https://schema.org/alternateName> "Romanian Agency for Investment and Foreign Trade"@en .
+<https://teamsbalkans.teamof.top/entity/org_arice> <https://teamsbalkans.teamof.top/ontology/country> "Romania"@en .
+<https://teamsbalkans.teamof.top/entity/org_arice> <https://schema.org/description> "Romanian Agency for Investment and Foreign Trade. Together with ARIES, organises Romania’s national pavilions under the 2027 Export Promotion Program (PPE), including the pavilion at GITEX AI Belgrade 2027."@en .
+<https://teamsbalkans.teamof.top/entity/org_arice> <https://schema.org/identifier> "3a2be4a2-5027-583e-be47-3e471245afd8" .
+<https://teamsbalkans.teamof.top/entity/org_arice> <https://teamsbalkans.teamof.top/ontology/uuid> "3a2be4a2-5027-583e-be47-3e471245afd8" .
+<https://teamsbalkans.teamof.top/entity/org_arice> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_startupcafe_romania_pavilion_2026> .
+<https://teamsbalkans.teamof.top/entity/org_arice> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_aries_tm_ppe_2027> .
+<https://teamsbalkans.teamof.top/entity/org_europol> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_europol> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_europol> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/GovernmentOrganization> .
+<https://teamsbalkans.teamof.top/entity/org_europol> <https://schema.org/name> "Europol"@en .
+<https://teamsbalkans.teamof.top/entity/org_europol> <https://schema.org/alternateName> "European Union Agency for Law Enforcement Cooperation"@en .
+<https://teamsbalkans.teamof.top/entity/org_europol> <https://schema.org/url> <https://www.europol.europa.eu/> .
+<https://teamsbalkans.teamof.top/entity/org_europol> <https://teamsbalkans.teamof.top/ontology/city> "The Hague"@en .
+<https://teamsbalkans.teamof.top/entity/org_europol> <https://schema.org/description> "European Union Agency for Law Enforcement Cooperation, The Hague. Includes the European Cybercrime Centre (EC3)."@en .
+<https://teamsbalkans.teamof.top/entity/org_europol> <https://schema.org/identifier> "2fe83c6f-3e69-5d5f-acf5-4c214938c156" .
+<https://teamsbalkans.teamof.top/entity/org_europol> <https://teamsbalkans.teamof.top/ontology/uuid> "2fe83c6f-3e69-5d5f-acf5-4c214938c156" .
+<https://teamsbalkans.teamof.top/entity/org_fedex> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_fedex> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_fedex> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Corporation> .
+<https://teamsbalkans.teamof.top/entity/org_fedex> <https://schema.org/name> "FedEx"@en .
+<https://teamsbalkans.teamof.top/entity/org_fedex> <https://schema.org/url> <https://www.fedex.com/> .
+<https://teamsbalkans.teamof.top/entity/org_fedex> <https://schema.org/description> "Global courier and logistics company."@en .
+<https://teamsbalkans.teamof.top/entity/org_fedex> <https://schema.org/identifier> "10641a83-0ca4-59b8-b7d3-cb7d595489c9" .
+<https://teamsbalkans.teamof.top/entity/org_fedex> <https://teamsbalkans.teamof.top/ontology/uuid> "10641a83-0ca4-59b8-b7d3-cb7d595489c9" .
+<https://teamsbalkans.teamof.top/entity/org_mup_hrvatske> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_mup_hrvatske> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Organization> .
+<https://teamsbalkans.teamof.top/entity/org_mup_hrvatske> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/GovernmentOrganization> .
+<https://teamsbalkans.teamof.top/entity/org_mup_hrvatske> <https://schema.org/name> "Ministry of the Interior of the Republic of Croatia"@en .
+<https://teamsbalkans.teamof.top/entity/org_mup_hrvatske> <https://schema.org/alternateName> "Ministarstvo unutarnjih poslova Republike Hrvatske"@hr .
+<https://teamsbalkans.teamof.top/entity/org_mup_hrvatske> <https://schema.org/alternateName> "MUP Hrvatske"@hr .
+<https://teamsbalkans.teamof.top/entity/org_mup_hrvatske> <https://schema.org/url> <https://mup.gov.hr/> .
+<https://teamsbalkans.teamof.top/entity/org_mup_hrvatske> <https://teamsbalkans.teamof.top/ontology/country> "Croatia"@en .
+<https://teamsbalkans.teamof.top/entity/org_mup_hrvatske> <https://schema.org/description> "Croatian Ministry of the Interior. Includes the Criminal Police Directorate and its Cybercrime Unit."@en .
+<https://teamsbalkans.teamof.top/entity/org_mup_hrvatske> <https://schema.org/identifier> "d4f5cd9f-7ad9-57d1-8143-7068aedb26e4" .
+<https://teamsbalkans.teamof.top/entity/org_mup_hrvatske> <https://teamsbalkans.teamof.top/ontology/uuid> "d4f5cd9f-7ad9-57d1-8143-7068aedb26e4" .
+<https://teamsbalkans.teamof.top/entity/person_jiri_marek> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Person> .
+<https://teamsbalkans.teamof.top/entity/person_jiri_marek> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Person> .
+<https://teamsbalkans.teamof.top/entity/person_jiri_marek> <https://schema.org/name> "Jiri Marek"@en .
+<https://teamsbalkans.teamof.top/entity/person_jiri_marek> <https://schema.org/alternateName> "Jiří Marek"@en .
+<https://teamsbalkans.teamof.top/entity/person_jiri_marek> <https://schema.org/jobTitle> "CEO"@en .
+<https://teamsbalkans.teamof.top/entity/person_jiri_marek> <https://schema.org/worksFor> <https://teamsbalkans.teamof.top/entity/org_air_serbia> .
+<https://teamsbalkans.teamof.top/entity/person_jiri_marek> <https://schema.org/description> "Chief Executive Officer of Air Serbia; quoted on the GITEX AI Belgrade airline partnership announced on 1 October 2026."@en .
+<https://teamsbalkans.teamof.top/entity/person_jiri_marek> <https://schema.org/identifier> "0480ac72-68ee-5d75-a538-c216ef321661" .
+<https://teamsbalkans.teamof.top/entity/person_jiri_marek> <https://teamsbalkans.teamof.top/ontology/uuid> "0480ac72-68ee-5d75-a538-c216ef321661" .
+<https://teamsbalkans.teamof.top/entity/person_jiri_marek> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_air_serbia> .
+<https://teamsbalkans.teamof.top/entity/person_dusan_obradovic> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Person> .
+<https://teamsbalkans.teamof.top/entity/person_dusan_obradovic> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Person> .
+<https://teamsbalkans.teamof.top/entity/person_dusan_obradovic> <https://schema.org/name> "Dušan Obradović"@sr-Latn .
+<https://teamsbalkans.teamof.top/entity/person_dusan_obradovic> <https://schema.org/alternateName> "Dusan Obradovic"@en .
+<https://teamsbalkans.teamof.top/entity/person_dusan_obradovic> <https://schema.org/jobTitle> "Founder and CEO"@en .
+<https://teamsbalkans.teamof.top/entity/person_dusan_obradovic> <https://schema.org/worksFor> <https://teamsbalkans.teamof.top/entity/org_see_up> .
+<https://teamsbalkans.teamof.top/entity/person_dusan_obradovic> <https://schema.org/description> "Founder and CEO of SEE UP Accelerator; quoted at the launch of SEE 100 at GITEX AI Belgrade."@en .
+<https://teamsbalkans.teamof.top/entity/person_dusan_obradovic> <https://schema.org/identifier> "1537a816-427b-5143-8113-6aacde237a14" .
+<https://teamsbalkans.teamof.top/entity/person_dusan_obradovic> <https://teamsbalkans.teamof.top/ontology/uuid> "1537a816-427b-5143-8113-6aacde237a14" .
+<https://teamsbalkans.teamof.top/entity/person_dusan_obradovic> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_see_100> .
+<https://teamsbalkans.teamof.top/entity/person_trixie_lohmirmand> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Person> .
+<https://teamsbalkans.teamof.top/entity/person_trixie_lohmirmand> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Person> .
+<https://teamsbalkans.teamof.top/entity/person_trixie_lohmirmand> <https://schema.org/name> "Trixie LohMirmand"@en .
+<https://teamsbalkans.teamof.top/entity/person_trixie_lohmirmand> <https://schema.org/jobTitle> "Executive Vice President, Dubai World Trade Centre"@en .
+<https://teamsbalkans.teamof.top/entity/person_trixie_lohmirmand> <https://schema.org/jobTitle> "CEO of KAOUN International"@en .
+<https://teamsbalkans.teamof.top/entity/person_trixie_lohmirmand> <https://schema.org/jobTitle> "CEO of GITEX"@en .
+<https://teamsbalkans.teamof.top/entity/person_trixie_lohmirmand> <https://schema.org/jobTitle> "Global organiser of GITEX"@en .
+<https://teamsbalkans.teamof.top/entity/person_trixie_lohmirmand> <https://schema.org/worksFor> <https://teamsbalkans.teamof.top/entity/org_dwtc> .
+<https://teamsbalkans.teamof.top/entity/person_trixie_lohmirmand> <https://schema.org/worksFor> <https://teamsbalkans.teamof.top/entity/org_kaoun_international> .
+<https://teamsbalkans.teamof.top/entity/person_trixie_lohmirmand> <https://schema.org/description> "Holds concurrent titles as Executive Vice President of Dubai World Trade Centre, CEO of KAOUN International, and CEO / global organiser of GITEX. Quoted on the October 2025 GITEX Serbia launch and the October 2026 Air Serbia partnership (greeting the signing from Dubai). No official source found that styles her as CEO of inD."@en .
+<https://teamsbalkans.teamof.top/entity/person_trixie_lohmirmand> <https://schema.org/identifier> "56c4173c-1c54-5406-a20d-a10be40a3d37" .
+<https://teamsbalkans.teamof.top/entity/person_trixie_lohmirmand> <https://teamsbalkans.teamof.top/ontology/uuid> "56c4173c-1c54-5406-a20d-a10be40a3d37" .
+<https://teamsbalkans.teamof.top/entity/person_trixie_lohmirmand> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_launch_2025> .
+<https://teamsbalkans.teamof.top/entity/person_trixie_lohmirmand> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_air_serbia> .
+<https://teamsbalkans.teamof.top/entity/person_petar_jovanovic> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Person> .
+<https://teamsbalkans.teamof.top/entity/person_petar_jovanovic> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Person> .
+<https://teamsbalkans.teamof.top/entity/person_petar_jovanovic> <https://schema.org/name> "Petar Jovanović"@sr-Latn .
+<https://teamsbalkans.teamof.top/entity/person_petar_jovanovic> <https://schema.org/alternateName> "Petar Jovanovic"@en .
+<https://teamsbalkans.teamof.top/entity/person_petar_jovanovic> <https://schema.org/jobTitle> "President of the Executive Board"@en .
+<https://teamsbalkans.teamof.top/entity/person_petar_jovanovic> <https://schema.org/jobTitle> "CEO"@en .
+<https://teamsbalkans.teamof.top/entity/person_petar_jovanovic> <https://schema.org/worksFor> <https://teamsbalkans.teamof.top/entity/org_aikbank> .
+<https://teamsbalkans.teamof.top/entity/person_petar_jovanovic> <https://schema.org/description> "President of the Executive Board (CEO) of AikBank a.d. Beograd. The bank’s organisational chart of 9 June 2026 uses both titles. The GITEX SEE Fintech prize includes a private session with the AikBank CEO; official bank pages identify that role as Petar Jovanović."@en .
+<https://teamsbalkans.teamof.top/entity/person_petar_jovanovic> <https://schema.org/identifier> "ba321c43-65a8-5496-96c5-0fa6365d1cd0" .
+<https://teamsbalkans.teamof.top/entity/person_petar_jovanovic> <https://teamsbalkans.teamof.top/ontology/uuid> "ba321c43-65a8-5496-96c5-0fa6365d1cd0" .
+<https://teamsbalkans.teamof.top/entity/person_petar_jovanovic> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_nbs_aikbank> .
+<https://teamsbalkans.teamof.top/entity/person_vasa_segrt> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Person> .
+<https://teamsbalkans.teamof.top/entity/person_vasa_segrt> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Person> .
+<https://teamsbalkans.teamof.top/entity/person_vasa_segrt> <https://schema.org/name> "Vasa Šegrt"@sr-Latn .
+<https://teamsbalkans.teamof.top/entity/person_vasa_segrt> <https://schema.org/alternateName> "Vasa Segrt"@en .
+<https://teamsbalkans.teamof.top/entity/person_vasa_segrt> <https://schema.org/jobTitle> "CEO"@en .
+<https://teamsbalkans.teamof.top/entity/person_vasa_segrt> <https://schema.org/worksFor> <https://teamsbalkans.teamof.top/entity/org_algotech> .
+<https://teamsbalkans.teamof.top/entity/person_vasa_segrt> <https://schema.org/description> "CEO of Algotech d.o.o. Beograd (appointed 2022); quoted on Algotech’s participation in GITEX AI Belgrade 2027."@en .
+<https://teamsbalkans.teamof.top/entity/person_vasa_segrt> <https://schema.org/identifier> "e647fc0c-d066-52f7-afbf-e4c52fb415a5" .
+<https://teamsbalkans.teamof.top/entity/person_vasa_segrt> <https://teamsbalkans.teamof.top/ontology/uuid> "e647fc0c-d066-52f7-afbf-e4c52fb415a5" .
+<https://teamsbalkans.teamof.top/entity/person_vasa_segrt> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_algotech_rs> .
+<https://teamsbalkans.teamof.top/entity/person_aleksandar_bakoc> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Person> .
+<https://teamsbalkans.teamof.top/entity/person_aleksandar_bakoc> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Person> .
+<https://teamsbalkans.teamof.top/entity/person_aleksandar_bakoc> <https://schema.org/name> "Aleksandar Bakoč"@sr-Latn .
+<https://teamsbalkans.teamof.top/entity/person_aleksandar_bakoc> <https://schema.org/alternateName> "Aleksandar Bakoc"@en .
+<https://teamsbalkans.teamof.top/entity/person_aleksandar_bakoc> <https://schema.org/jobTitle> "Founder and President of the Board"@en .
+<https://teamsbalkans.teamof.top/entity/person_aleksandar_bakoc> <https://schema.org/worksFor> <https://teamsbalkans.teamof.top/entity/org_algotech> .
+<https://teamsbalkans.teamof.top/entity/person_aleksandar_bakoc> <https://teamsbalkans.teamof.top/ontology/founderOf> <https://teamsbalkans.teamof.top/entity/org_algotech> .
+<https://teamsbalkans.teamof.top/entity/person_aleksandar_bakoc> <https://schema.org/description> "Co-founder of Algotech (1992, with Goran Bakoč) and President of the Board; previously CEO until 2022."@en .
+<https://teamsbalkans.teamof.top/entity/person_aleksandar_bakoc> <https://schema.org/identifier> "08cd2fde-b212-5a46-b372-9a4d5e7cddff" .
+<https://teamsbalkans.teamof.top/entity/person_aleksandar_bakoc> <https://teamsbalkans.teamof.top/ontology/uuid> "08cd2fde-b212-5a46-b372-9a4d5e7cddff" .
+<https://teamsbalkans.teamof.top/entity/person_aleksandar_bakoc> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_algotech_rs> .
+<https://teamsbalkans.teamof.top/entity/person_bojana_licina> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Person> .
+<https://teamsbalkans.teamof.top/entity/person_bojana_licina> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Person> .
+<https://teamsbalkans.teamof.top/entity/person_bojana_licina> <https://schema.org/name> "Bojana Ličina"@sr-Latn .
+<https://teamsbalkans.teamof.top/entity/person_bojana_licina> <https://schema.org/alternateName> "Bojana Licina"@en .
+<https://teamsbalkans.teamof.top/entity/person_bojana_licina> <https://schema.org/jobTitle> "CEO and Co-founder, BLADE"@en .
+<https://teamsbalkans.teamof.top/entity/person_bojana_licina> <https://schema.org/worksFor> <https://teamsbalkans.teamof.top/entity/org_viai_doo_beograd> .
+<https://teamsbalkans.teamof.top/entity/person_bojana_licina> <https://schema.org/description> "CEO and co-founder of BLADE ASI, the cybersecurity product of VIAI d.o.o. Beograd. Named in the official GITEX AI Belgrade announcement of BLADE’s show-floor participation in 2027."@en .
+<https://teamsbalkans.teamof.top/entity/person_bojana_licina> <https://schema.org/identifier> "a87d6e67-680a-5079-b169-b9b5e19d5b5a" .
+<https://teamsbalkans.teamof.top/entity/person_bojana_licina> <https://teamsbalkans.teamof.top/ontology/uuid> "a87d6e67-680a-5079-b169-b9b5e19d5b5a" .
+<https://teamsbalkans.teamof.top/entity/person_bojana_licina> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_theblade_ai> .
+<https://teamsbalkans.teamof.top/entity/person_edvardas_sileris> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Person> .
+<https://teamsbalkans.teamof.top/entity/person_edvardas_sileris> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Person> .
+<https://teamsbalkans.teamof.top/entity/person_edvardas_sileris> <https://schema.org/name> "Edvardas Šileris"@en .
+<https://teamsbalkans.teamof.top/entity/person_edvardas_sileris> <https://schema.org/alternateName> "Edvardas Sileris"@en .
+<https://teamsbalkans.teamof.top/entity/person_edvardas_sileris> <https://schema.org/jobTitle> "Head of the European Cybercrime Centre"@en .
+<https://teamsbalkans.teamof.top/entity/person_edvardas_sileris> <https://schema.org/worksFor> <https://teamsbalkans.teamof.top/entity/org_europol> .
+<https://teamsbalkans.teamof.top/entity/person_edvardas_sileris> <https://schema.org/description> "Head of Europol’s European Cybercrime Centre (EC3), as stated on Europol’s newsroom (4 March 2026). Appears on the GITEX AI Belgrade homepage under “Perspectives that move the region”, but is not recorded here as a confirmed speaker of the 2027 Belgrade event (the site says Belgrade 2027 speakers will be announced separately)."@en .
+<https://teamsbalkans.teamof.top/entity/person_edvardas_sileris> <https://schema.org/identifier> "56bc2836-dd01-51ec-a6fb-765f9c312409" .
+<https://teamsbalkans.teamof.top/entity/person_edvardas_sileris> <https://teamsbalkans.teamof.top/ontology/uuid> "56bc2836-dd01-51ec-a6fb-765f9c312409" .
+<https://teamsbalkans.teamof.top/entity/person_edvardas_sileris> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_home> .
+<https://teamsbalkans.teamof.top/entity/person_arnaud_wiehe> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Person> .
+<https://teamsbalkans.teamof.top/entity/person_arnaud_wiehe> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Person> .
+<https://teamsbalkans.teamof.top/entity/person_arnaud_wiehe> <https://schema.org/name> "Arnaud Wiehe"@en .
+<https://teamsbalkans.teamof.top/entity/person_arnaud_wiehe> <https://schema.org/jobTitle> "Managing Director, AI Infosec COE, FedEx, Netherlands"@en .
+<https://teamsbalkans.teamof.top/entity/person_arnaud_wiehe> <https://schema.org/worksFor> <https://teamsbalkans.teamof.top/entity/org_fedex> .
+<https://teamsbalkans.teamof.top/entity/person_arnaud_wiehe> <https://schema.org/description> "Managing Director of the AI Infosec Centre of Excellence at FedEx in the Netherlands (wording used on the GITEX AI Belgrade homepage). His own site describes the role as Managing Director of Information Security and AI Governance. Spoke at GITEX AI EUROPE 2026 in Berlin. Not recorded here as a confirmed speaker of GITEX AI Belgrade 2027."@en .
+<https://teamsbalkans.teamof.top/entity/person_arnaud_wiehe> <https://schema.org/identifier> "80c5b4cd-594b-5b49-87b1-dd3eed9802cd" .
+<https://teamsbalkans.teamof.top/entity/person_arnaud_wiehe> <https://teamsbalkans.teamof.top/ontology/uuid> "80c5b4cd-594b-5b49-87b1-dd3eed9802cd" .
+<https://teamsbalkans.teamof.top/entity/person_arnaud_wiehe> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_home> .
+<https://teamsbalkans.teamof.top/entity/person_renato_grguric> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Person> .
+<https://teamsbalkans.teamof.top/entity/person_renato_grguric> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Person> .
+<https://teamsbalkans.teamof.top/entity/person_renato_grguric> <https://schema.org/name> "Renato Grgurić"@en .
+<https://teamsbalkans.teamof.top/entity/person_renato_grguric> <https://schema.org/alternateName> "Renato Grguric"@en .
+<https://teamsbalkans.teamof.top/entity/person_renato_grguric> <https://schema.org/jobTitle> "Head of the Cybercrime Unit, Criminal Police Directorate"@en .
+<https://teamsbalkans.teamof.top/entity/person_renato_grguric> <https://schema.org/worksFor> <https://teamsbalkans.teamof.top/entity/org_mup_hrvatske> .
+<https://teamsbalkans.teamof.top/entity/person_renato_grguric> <https://schema.org/description> "Head of the Cybercrime Unit at the Criminal Police Directorate, Ministry of the Interior of Croatia. Spoke at GITEX AI EUROPE 2026 in Berlin. Appears on the GITEX AI Belgrade homepage under “Perspectives that move the region”, but is not recorded here as a confirmed speaker of the 2027 Belgrade event."@en .
+<https://teamsbalkans.teamof.top/entity/person_renato_grguric> <https://schema.org/identifier> "8693e1f3-0d52-5b34-b35f-ad2ccf216a15" .
+<https://teamsbalkans.teamof.top/entity/person_renato_grguric> <https://teamsbalkans.teamof.top/ontology/uuid> "8693e1f3-0d52-5b34-b35f-ad2ccf216a15" .
+<https://teamsbalkans.teamof.top/entity/person_renato_grguric> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_home> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_100> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Event> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_100> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Event> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_100> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/BusinessEvent> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_100> <https://schema.org/name> "SEE 100"@en .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_100> <https://schema.org/alternateName> "Southeast Europe’s 100 Startups to Watch"@en .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_100> <https://schema.org/url> <https://www.gitexbelgrade.com/see100> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_100> <https://schema.org/startDate> "2027-05-25"^^<http://www.w3.org/2001/XMLSchema#date> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_100> <https://schema.org/endDate> "2027-05-27"^^<http://www.w3.org/2001/XMLSchema#date> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_100> <https://schema.org/location> <https://teamsbalkans.teamof.top/entity/loc_beogradski_sajam> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_100> <https://schema.org/superEvent> <https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_100> <https://schema.org/subEvent> <https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_fintech> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_100> <https://schema.org/sponsor> <https://teamsbalkans.teamof.top/entity/org_privredna_komora_srbije> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_100> <https://schema.org/partner> <https://teamsbalkans.teamof.top/entity/org_see_up> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_100> <https://schema.org/description> "Programme of GITEX AI Belgrade 2027 selecting 100 technology and AI startups from Southeast Europe. Hosted and sponsored by the Chamber of Commerce and Industry of Serbia, which covers approximately 95% of 2 sqm branded pod rental fees. Includes two curated virtual workshops in March 2027, dedicated matchmaking (500+ curated meetings), and eligibility for the GITEX Supernova Challenge. Supporting partners include SEE UP, Netokracija, Startup Cafe, Startup Club Skopje and The Recursive. Eligible if headquartered or registered in Serbia, Romania, Hungary, Slovenia, Croatia, Bosnia and Herzegovina, Moldova, Montenegro, Albania, Greece, Bulgaria or North Macedonia, or founded/co-founded by an entrepreneur from those countries. Applications closed on 27 November 2026, 23:59 Belgrade time. Apply via Expand North Star: https://innovate.expandnorthstar.com/en/challenges/see100-2027"@en .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_100> <https://schema.org/identifier> "55dabbb6-5ba9-57ee-aa77-68f7dcc60aaa" .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_100> <https://teamsbalkans.teamof.top/ontology/uuid> "55dabbb6-5ba9-57ee-aa77-68f7dcc60aaa" .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_100> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_see_100> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_fintech> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Event> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_fintech> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Event> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_fintech> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/BusinessEvent> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_fintech> <https://schema.org/name> "SEE Fintech – Powered by AikBank"@en .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_fintech> <https://schema.org/alternateName> "SEE Fintech – Powered by AiKBank"@en .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_fintech> <https://schema.org/startDate> "2027-05-25"^^<http://www.w3.org/2001/XMLSchema#date> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_fintech> <https://schema.org/endDate> "2027-05-27"^^<http://www.w3.org/2001/XMLSchema#date> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_fintech> <https://schema.org/location> <https://teamsbalkans.teamof.top/entity/loc_beogradski_sajam> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_fintech> <https://schema.org/superEvent> <https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_100> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_fintech> <https://schema.org/sponsor> <https://teamsbalkans.teamof.top/entity/org_aikbank> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_fintech> <https://schema.org/description> "Dedicated fintech category of SEE 100 at GITEX AI Belgrade 2027, powered by AikBank (also spelled AiKBank on GITEX pages). One standout finalist receives a one-week technical speedrun with the bank’s technical team, a private session with the AikBank CEO, and follow-on sponsorship for international expansion trips in 2027 and 2028."@en .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_fintech> <https://schema.org/identifier> "a032388f-c03e-5a73-872d-09eee315832c" .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_fintech> <https://teamsbalkans.teamof.top/ontology/uuid> "a032388f-c03e-5a73-872d-09eee315832c" .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_see_fintech> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_gitexbelgrade_see_100> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_romania_pavilion> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Event> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_romania_pavilion> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://teamsbalkans.teamof.top/ontology/Event> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_romania_pavilion> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/ExhibitionEvent> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_romania_pavilion> <https://schema.org/name> "Romania national pavilion at GITEX AI Belgrade 2027"@en .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_romania_pavilion> <https://schema.org/startDate> "2027-05-25"^^<http://www.w3.org/2001/XMLSchema#date> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_romania_pavilion> <https://schema.org/endDate> "2027-05-27"^^<http://www.w3.org/2001/XMLSchema#date> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_romania_pavilion> <https://schema.org/location> <https://teamsbalkans.teamof.top/entity/loc_beogradski_sajam> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_romania_pavilion> <https://schema.org/superEvent> <https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_romania_pavilion> <https://schema.org/organizer> <https://teamsbalkans.teamof.top/entity/org_aries> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_romania_pavilion> <https://schema.org/organizer> <https://teamsbalkans.teamof.top/entity/org_arice> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_romania_pavilion> <https://schema.org/description> "Romania’s national pavilion at the inaugural GITEX AI Belgrade, 25–27 May 2027. Romania was the first country to sign a national-pavilion partnership, announced after GITEX AI EUROPE 2026 in Berlin. Organised by ARIES and ARICE, presented through Romania IT. Under the 2027 Export Promotion Program (PPE) the stand is 100% state-funded; travel and accommodation are 50% co-funded for one participant per exhibitor, within a cap. No exhibitor list has been published yet."@en .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_romania_pavilion> <https://schema.org/identifier> "d249cfa0-4fcb-5ab8-9c64-51a426c9a536" .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_romania_pavilion> <https://teamsbalkans.teamof.top/ontology/uuid> "d249cfa0-4fcb-5ab8-9c64-51a426c9a536" .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_romania_pavilion> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_startupcafe_romania_pavilion_2026> .
+<https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_romania_pavilion> <http://purl.org/dc/terms/source> <https://teamsbalkans.teamof.top/entity/doc_aries_tm_ppe_2027> .
+<https://teamsbalkans.teamof.top/entity/org_netokracija> <https://teamsbalkans.teamof.top/ontology/communityPartnerOf> <https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> .
+<https://teamsbalkans.teamof.top/entity/org_startup_cafe> <https://teamsbalkans.teamof.top/ontology/communityPartnerOf> <https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> .
+<https://teamsbalkans.teamof.top/entity/org_startup_club_skopje> <https://teamsbalkans.teamof.top/ontology/communityPartnerOf> <https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> .
+<https://teamsbalkans.teamof.top/entity/org_the_recursive> <https://teamsbalkans.teamof.top/ontology/communityPartnerOf> <https://teamsbalkans.teamof.top/entity/event_2027_05_gitex_ai_serbia> .
+}

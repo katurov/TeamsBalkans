@@ -1,0 +1,654 @@
+{
+  "classes": [
+    {
+      "class": "PB_DocumentBlock",
+      "description": "Immutable PeopleBalkans document chunks (Solana Summit 2026 and others)",
+      "invertedIndexConfig": {
+        "bm25": {
+          "b": 0.75,
+          "k1": 1.2
+        },
+        "cleanupIntervalSeconds": 60,
+        "stopwords": {
+          "additions": null,
+          "preset": "en",
+          "removals": null
+        },
+        "usingBlockMaxWAND": true
+      },
+      "multiTenancyConfig": {
+        "autoTenantActivation": false,
+        "autoTenantCreation": false,
+        "enabled": false
+      },
+      "properties": [
+        {
+          "dataType": [
+            "text"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": true,
+          "name": "document_urn",
+          "tokenization": "word"
+        },
+        {
+          "dataType": [
+            "text"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": true,
+          "name": "document_uri",
+          "tokenization": "word"
+        },
+        {
+          "dataType": [
+            "text"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": true,
+          "name": "content",
+          "tokenization": "word"
+        },
+        {
+          "dataType": [
+            "int"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": false,
+          "name": "sequence_index"
+        },
+        {
+          "dataType": [
+            "text"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": true,
+          "name": "section_metadata",
+          "tokenization": "word"
+        },
+        {
+          "dataType": [
+            "int"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": false,
+          "name": "token_count"
+        },
+        {
+          "dataType": [
+            "boolean"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": false,
+          "name": "is_deleted"
+        }
+      ],
+      "replicationConfig": {
+        "asyncEnabled": false,
+        "deletionStrategy": "TimeBasedResolution",
+        "factor": 1
+      },
+      "shardingConfig": {
+        "actualCount": 1,
+        "actualVirtualCount": 128,
+        "desiredCount": 1,
+        "desiredVirtualCount": 128,
+        "function": "murmur3",
+        "key": "_id",
+        "strategy": "hash",
+        "virtualPerPhysical": 128
+      },
+      "vectorIndexConfig": {
+        "bq": {
+          "enabled": false
+        },
+        "cleanupIntervalSeconds": 300,
+        "distance": "cosine",
+        "dynamicEfFactor": 8,
+        "dynamicEfMax": 500,
+        "dynamicEfMin": 100,
+        "ef": -1,
+        "efConstruction": 128,
+        "filterStrategy": "acorn",
+        "flatSearchCutoff": 40000,
+        "maxConnections": 32,
+        "multivector": {
+          "aggregation": "maxSim",
+          "enabled": false,
+          "muvera": {
+            "dprojections": 16,
+            "enabled": false,
+            "ksim": 4,
+            "repetitions": 10
+          }
+        },
+        "pq": {
+          "bitCompression": false,
+          "centroids": 256,
+          "enabled": false,
+          "encoder": {
+            "distribution": "log-normal",
+            "type": "kmeans"
+          },
+          "segments": 0,
+          "trainingLimit": 100000
+        },
+        "rq": {
+          "bits": 8,
+          "enabled": false,
+          "rescoreLimit": 20
+        },
+        "skip": false,
+        "skipDefaultQuantization": false,
+        "sq": {
+          "enabled": false,
+          "rescoreLimit": 20,
+          "trainingLimit": 100000
+        },
+        "trackDefaultQuantization": false,
+        "vectorCacheMaxObjects": 1000000000000
+      },
+      "vectorIndexType": "hnsw",
+      "vectorizer": "none"
+    },
+    {
+      "class": "PB_EventText",
+      "description": "Texts and descriptions of PeopleBalkans events, meetups, sessions and talks, linked back to Fuseki",
+      "invertedIndexConfig": {
+        "bm25": {
+          "b": 0.75,
+          "k1": 1.2
+        },
+        "cleanupIntervalSeconds": 60,
+        "stopwords": {
+          "additions": null,
+          "preset": "en",
+          "removals": null
+        },
+        "usingBlockMaxWAND": true
+      },
+      "multiTenancyConfig": {
+        "autoTenantActivation": false,
+        "autoTenantCreation": false,
+        "enabled": false
+      },
+      "properties": [
+        {
+          "dataType": [
+            "text"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": true,
+          "name": "fuseki_uri",
+          "tokenization": "word"
+        },
+        {
+          "dataType": [
+            "text"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": true,
+          "name": "event_uri",
+          "tokenization": "word"
+        },
+        {
+          "dataType": [
+            "text"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": true,
+          "name": "talk_uri",
+          "tokenization": "word"
+        },
+        {
+          "dataType": [
+            "text"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": true,
+          "name": "title",
+          "tokenization": "word"
+        },
+        {
+          "dataType": [
+            "text"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": true,
+          "name": "text_chunk",
+          "tokenization": "word"
+        },
+        {
+          "dataType": [
+            "text"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": true,
+          "name": "event_type",
+          "tokenization": "word"
+        },
+        {
+          "dataType": [
+            "text"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": true,
+          "name": "date",
+          "tokenization": "word"
+        },
+        {
+          "dataType": [
+            "text"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": true,
+          "name": "location_name",
+          "tokenization": "word"
+        },
+        {
+          "dataType": [
+            "text"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": true,
+          "name": "metadata_json",
+          "tokenization": "word"
+        },
+        {
+          "dataType": [
+            "text[]"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": true,
+          "name": "speakers",
+          "tokenization": "word"
+        },
+        {
+          "dataType": [
+            "text"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": true,
+          "name": "summary",
+          "tokenization": "word"
+        },
+        {
+          "dataType": [
+            "text"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": true,
+          "name": "location",
+          "tokenization": "word"
+        }
+      ],
+      "replicationConfig": {
+        "asyncEnabled": false,
+        "deletionStrategy": "TimeBasedResolution",
+        "factor": 1
+      },
+      "shardingConfig": {
+        "actualCount": 1,
+        "actualVirtualCount": 128,
+        "desiredCount": 1,
+        "desiredVirtualCount": 128,
+        "function": "murmur3",
+        "key": "_id",
+        "strategy": "hash",
+        "virtualPerPhysical": 128
+      },
+      "vectorIndexConfig": {
+        "bq": {
+          "enabled": false
+        },
+        "cleanupIntervalSeconds": 300,
+        "distance": "cosine",
+        "dynamicEfFactor": 8,
+        "dynamicEfMax": 500,
+        "dynamicEfMin": 100,
+        "ef": -1,
+        "efConstruction": 128,
+        "filterStrategy": "acorn",
+        "flatSearchCutoff": 40000,
+        "maxConnections": 32,
+        "multivector": {
+          "aggregation": "maxSim",
+          "enabled": false,
+          "muvera": {
+            "dprojections": 16,
+            "enabled": false,
+            "ksim": 4,
+            "repetitions": 10
+          }
+        },
+        "pq": {
+          "bitCompression": false,
+          "centroids": 256,
+          "enabled": false,
+          "encoder": {
+            "distribution": "log-normal",
+            "type": "kmeans"
+          },
+          "segments": 0,
+          "trainingLimit": 100000
+        },
+        "rq": {
+          "bits": 8,
+          "enabled": false,
+          "rescoreLimit": 20
+        },
+        "skip": false,
+        "skipDefaultQuantization": false,
+        "sq": {
+          "enabled": false,
+          "rescoreLimit": 20,
+          "trainingLimit": 100000
+        },
+        "trackDefaultQuantization": false,
+        "vectorCacheMaxObjects": 1000000000000
+      },
+      "vectorIndexType": "hnsw",
+      "vectorizer": "none"
+    },
+    {
+      "class": "PB_CanonicalQuote",
+      "description": "Canonical PeopleBalkans evidence quotes used for deduplication",
+      "invertedIndexConfig": {
+        "bm25": {
+          "b": 0.75,
+          "k1": 1.2
+        },
+        "cleanupIntervalSeconds": 60,
+        "stopwords": {
+          "additions": null,
+          "preset": "en",
+          "removals": null
+        },
+        "usingBlockMaxWAND": true
+      },
+      "multiTenancyConfig": {
+        "autoTenantActivation": false,
+        "autoTenantCreation": false,
+        "enabled": false
+      },
+      "properties": [
+        {
+          "dataType": [
+            "text"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": true,
+          "name": "canonical_quote_uri",
+          "tokenization": "word"
+        },
+        {
+          "dataType": [
+            "text"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": true,
+          "name": "canonical_text",
+          "tokenization": "word"
+        },
+        {
+          "dataType": [
+            "text"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": true,
+          "name": "text_sha256",
+          "tokenization": "word"
+        },
+        {
+          "dataType": [
+            "boolean"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": false,
+          "name": "is_deleted"
+        }
+      ],
+      "replicationConfig": {
+        "asyncEnabled": false,
+        "deletionStrategy": "TimeBasedResolution",
+        "factor": 1
+      },
+      "shardingConfig": {
+        "actualCount": 1,
+        "actualVirtualCount": 128,
+        "desiredCount": 1,
+        "desiredVirtualCount": 128,
+        "function": "murmur3",
+        "key": "_id",
+        "strategy": "hash",
+        "virtualPerPhysical": 128
+      },
+      "vectorIndexConfig": {
+        "bq": {
+          "enabled": false
+        },
+        "cleanupIntervalSeconds": 300,
+        "distance": "cosine",
+        "dynamicEfFactor": 8,
+        "dynamicEfMax": 500,
+        "dynamicEfMin": 100,
+        "ef": -1,
+        "efConstruction": 128,
+        "filterStrategy": "acorn",
+        "flatSearchCutoff": 40000,
+        "maxConnections": 32,
+        "multivector": {
+          "aggregation": "maxSim",
+          "enabled": false,
+          "muvera": {
+            "dprojections": 16,
+            "enabled": false,
+            "ksim": 4,
+            "repetitions": 10
+          }
+        },
+        "pq": {
+          "bitCompression": false,
+          "centroids": 256,
+          "enabled": false,
+          "encoder": {
+            "distribution": "log-normal",
+            "type": "kmeans"
+          },
+          "segments": 0,
+          "trainingLimit": 100000
+        },
+        "rq": {
+          "bits": 8,
+          "enabled": false,
+          "rescoreLimit": 20
+        },
+        "skip": false,
+        "skipDefaultQuantization": false,
+        "sq": {
+          "enabled": false,
+          "rescoreLimit": 20,
+          "trainingLimit": 100000
+        },
+        "trackDefaultQuantization": false,
+        "vectorCacheMaxObjects": 1000000000000
+      },
+      "vectorIndexType": "hnsw",
+      "vectorizer": "none"
+    },
+    {
+      "class": "PB_Entity",
+      "description": "PeopleBalkans entities: people, organisations, places and talks, linked to a Fuseki node",
+      "invertedIndexConfig": {
+        "bm25": {
+          "b": 0.75,
+          "k1": 1.2
+        },
+        "cleanupIntervalSeconds": 60,
+        "stopwords": {
+          "additions": null,
+          "preset": "en",
+          "removals": null
+        },
+        "usingBlockMaxWAND": true
+      },
+      "multiTenancyConfig": {
+        "autoTenantActivation": false,
+        "autoTenantCreation": false,
+        "enabled": false
+      },
+      "properties": [
+        {
+          "dataType": [
+            "text"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": true,
+          "name": "fuseki_uri",
+          "tokenization": "word"
+        },
+        {
+          "dataType": [
+            "text"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": true,
+          "name": "name",
+          "tokenization": "word"
+        },
+        {
+          "dataType": [
+            "text"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": true,
+          "name": "category",
+          "tokenization": "word"
+        },
+        {
+          "dataType": [
+            "text[]"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": true,
+          "name": "synonyms",
+          "tokenization": "word"
+        },
+        {
+          "dataType": [
+            "text"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": true,
+          "name": "description",
+          "tokenization": "word"
+        },
+        {
+          "dataType": [
+            "text"
+          ],
+          "indexFilterable": true,
+          "indexRangeFilters": false,
+          "indexSearchable": true,
+          "name": "metadata_json",
+          "tokenization": "word"
+        }
+      ],
+      "replicationConfig": {
+        "asyncEnabled": false,
+        "deletionStrategy": "TimeBasedResolution",
+        "factor": 1
+      },
+      "shardingConfig": {
+        "actualCount": 1,
+        "actualVirtualCount": 128,
+        "desiredCount": 1,
+        "desiredVirtualCount": 128,
+        "function": "murmur3",
+        "key": "_id",
+        "strategy": "hash",
+        "virtualPerPhysical": 128
+      },
+      "vectorIndexConfig": {
+        "bq": {
+          "enabled": false
+        },
+        "cleanupIntervalSeconds": 300,
+        "distance": "cosine",
+        "dynamicEfFactor": 8,
+        "dynamicEfMax": 500,
+        "dynamicEfMin": 100,
+        "ef": -1,
+        "efConstruction": 128,
+        "filterStrategy": "acorn",
+        "flatSearchCutoff": 40000,
+        "maxConnections": 32,
+        "multivector": {
+          "aggregation": "maxSim",
+          "enabled": false,
+          "muvera": {
+            "dprojections": 16,
+            "enabled": false,
+            "ksim": 4,
+            "repetitions": 10
+          }
+        },
+        "pq": {
+          "bitCompression": false,
+          "centroids": 256,
+          "enabled": false,
+          "encoder": {
+            "distribution": "log-normal",
+            "type": "kmeans"
+          },
+          "segments": 0,
+          "trainingLimit": 100000
+        },
+        "rq": {
+          "bits": 8,
+          "enabled": false,
+          "rescoreLimit": 20
+        },
+        "skip": false,
+        "skipDefaultQuantization": false,
+        "sq": {
+          "enabled": false,
+          "rescoreLimit": 20,
+          "trainingLimit": 100000
+        },
+        "trackDefaultQuantization": false,
+        "vectorCacheMaxObjects": 1000000000000
+      },
+      "vectorIndexType": "hnsw",
+      "vectorizer": "none"
+    }
+  ]
+}

@@ -8,7 +8,7 @@ that loads the graph and the search index.
 | Directory | What | Owner |
 |---|---|---|
 | [`mcp/`](mcp/) | MCP server v2 (Python, official `mcp` SDK), tests, deployment files | MCP server |
-| `ingest/` | Loading the graph into Fuseki and indexing into Weaviate, node update procedure | *to be added* |
+| [`ingest/`](ingest/) | Graph editing and loading procedure (Fuseki), QA scripts, legacy local indexing, data-model docs, analyst skill | Ingest / graph maintenance |
 
 Every file and script is described in [FILES.md](FILES.md).
 
@@ -171,12 +171,29 @@ State at v2.1.2: 109 tests pass, golden 24/24.
 
 `python mcp/scripts/rebuild_vectors.py` drops and recreates only the `PB_*` classes and reindexes them from Fuseki
 (about 25 minutes; `--dry-run`, `--only PB_EventText`, `--dump file.jsonl`). Loading the graph itself and updating
-nodes are described in the ingest section.
+nodes are described in "Updating the graph".
 
-## Ingest: loading and updating nodes
+## Updating the graph
 
-*To be added* — the `ingest/` directory will contain the scripts that load the graph into Fuseki and index it into
-Weaviate, and the procedure for adding and updating nodes.
+The Fuseki graph is the only source of truth; the Weaviate index is always rebuilt from it. The full step-by-step
+procedure for loading, adding, updating, merging and deleting nodes is in
+**[ingest/UPDATE_PROCEDURE.md](ingest/UPDATE_PROCEDURE.md)**. In short:
+
+1. **Backup**: `GET $FUSEKI_DATASET_URL/data` (`Accept: application/n-triples`), keep the file, note `wc -l`.
+2. **Edit**: `POST` a SPARQL Update (`.rq`) to `$FUSEKI_DATASET_URL/update` — expect HTTP 204. Follow the IRI scheme
+   and conventions (`uuid5(NAMESPACE_URL, IRI)` identifiers, document chunks via `pb:hasVectorBlock`, no emails,
+   phones or private data in the graph). A worked example is `ingest/examples/gitex/`.
+3. **Verify**: dump again and compare the triple count with the expected `previous − DELETE + INSERT`; run
+   `ingest/scripts/checks.py` and `ingest/scripts/dups.py` on the dump.
+4. **Reindex**: `docker compose run --rm -T pb-mcp python scripts/rebuild_vectors.py` (production script from `mcp/`,
+   ~25 min, `--only`/`--dry-run`/`--dump` available). Do **not** use `ingest/scripts/rebuild_vectors_legacy_ollama.py`
+   in production — it targets the old local Ollama index.
+5. **Smoke test** the MCP (`mcp/scripts/mcp_smoke.py`, `search`, `get_profile`).
+6. **Rollback** if needed: `PUT` the backup to `$FUSEKI_DATASET_URL/data`, then reindex.
+
+Nothing is written to the live graph without the owner's consent and a fresh backup. Background documents on the data
+model and integrity rules are in `ingest/docs/`; `ingest/NOTES.md` lists what was deliberately left out (data dumps,
+mail, one-off patches).
 
 ## Rollback
 

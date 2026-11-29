@@ -72,6 +72,32 @@ Environment variables are documented in [`mcp/.env.example`](mcp/.env.example); 
 | `mcp/.gitignore`, `mcp/.dockerignore` | Keep secrets and caches out of git and the image |
 | `mcp/README.md` | Short pointer to this documentation and a quick start |
 
-## `ingest/` — to be added
+## `ingest/` — graph maintenance and loading
 
-Graph loading (Fuseki), Weaviate indexing and the node load/update procedure will be added in a separate commit.
+Environment for these files: [`ingest/.env.example`](ingest/.env.example) (`FUSEKI_DATASET_URL`, `FUSEKI_QUERY_URL`,
+`FUSEKI_ADMIN_URL`, `FUSEKI_USER`, `FUSEKI_PASS`, `WEAVIATE_URL`, `WEAVIATE_API_KEY`, `OLLAMA_*`, `GRAPH_NT`,
+`PB_PROJECT_DIR`, `PB_DUMP_DIR`, `GITEX_OUT_DIR`, `PB_MCP_URL`, `PB_MCP_TOKEN`). Install script dependencies with
+`pip install -r ingest/scripts/requirements.txt`.
+
+| File | Purpose | Run | Input → output |
+|---|---|---|---|
+| `ingest/UPDATE_PROCEDURE.md` | **The procedure** for loading and updating nodes in the production graph: backup, INSERT/UPDATE/DELETE templates, IRI scheme, duplicates, triple-count reconciliation, Weaviate rebuild, MCP smoke test, rollback, personal-data rules | read | |
+| `ingest/NOTES.md` | Handoff notes: graph-edit workflow in short, graph conventions, one line per file, what was deliberately excluded and why | read | |
+| `ingest/.env.example` | Variable names for the ingest scripts (no values) | `cp .env.example .env` | |
+| `ingest/.gitignore` | Ignores caches and a local `.env` | | |
+| `ingest/scripts/requirements.txt` | Dependencies of the scripts (`requests`, `pyoxigraph`, `rdflib`) | `pip install -r …` | |
+| `ingest/scripts/graph_store.py` | Shared loader of a local N-Triples dump; imported by `checks.py` and `dups.py` | not run directly | `.nt` → in-memory store |
+| `ingest/scripts/checks.py` | Integrity checks on a dump: dangling IRIs, names, dates, quotes. Never writes to Fuseki | `python3 scripts/checks.py --nt graph.nt [--out checks_out.json]` (or `GRAPH_NT=…`) | `.nt` → report (stdout / JSON) |
+| `ingest/scripts/dups.py` | Finds likely duplicate people/organisations/places/events by name, alias and slug (skips pairs already linked by `owl:sameAs` / `owl:differentFrom`) | `python3 scripts/dups.py --nt graph.nt` | `.nt` → candidate groups (stdout) |
+| `ingest/scripts/rebuild_vectors_legacy_ollama.py` | ⚠️ **Legacy, not for production.** Rebuild of `PB_*` classes in a *local* Weaviate with Ollama `bge-m3` embeddings (`vectorizer: none`). Dry-run by default. Renamed from `rebuild_vectors.py`; the production index is rebuilt by `mcp/scripts/rebuild_vectors.py` | `python3 scripts/rebuild_vectors_legacy_ollama.py [--dry-run] [--apply --model bge-m3:latest]` | Fuseki → local Weaviate; env `FUSEKI_DATASET_URL`/`FUSEKI_QUERY_URL`, `FUSEKI_USER`, `FUSEKI_PASS`, `FUSEKI_ADMIN_URL`, `WEAVIATE_URL`, `WEAVIATE_API_KEY`, `OLLAMA_EMBED_URL`, `OLLAMA_MODEL`, `OLLAMA_EMBED_DIM`, `PB_PROJECT_DIR`, `PB_DUMP_DIR` |
+| `ingest/examples/gitex/generate_gitex_patch.py` | Sample generator of a SPARQL patch (GITEX AI Belgrade) with expected-count reconciliation. Does not touch Fuseki | `GRAPH_NT=graph.nt python3 examples/gitex/generate_gitex_patch.py` | `.nt` → overwrites `gitex_patch.rq`, `gitex_expected_counts.txt`, `README.md` in its dir (or `GITEX_OUT_DIR`) |
+| `ingest/examples/gitex/gitex_patch.rq` | The generated patch (DELETE 9, INSERT 559), **already applied** to production; for studying the form only | | |
+| `ingest/examples/gitex/gitex_expected_counts.txt` | Triple-count reconciliation for that patch | | |
+| `ingest/examples/gitex/README.md` | What the GITEX patch does and the order it was applied in | read | |
+| `ingest/docs/RDFREADME.md` | General architecture of the ontological system (knowledge core, fact assertions, quotes, evidence pipeline); examples use sample archival data | read | |
+| `ingest/docs/REFERENTIAL_INTEGRITY_RULES.md` | Graph ↔ Weaviate referential-integrity rules (`uuid5(NAMESPACE_URL, IRI)`, back-links) | read | |
+| `ingest/docs/ENTITY_REMEDIATION_METHOD.md` | Method for finding and merging missing or duplicate entities | read | |
+| `ingest/docs/PROJECT_INFRA.md` | Infrastructure, prefixes and `PB_*` class layout | read | |
+| `ingest/docs/mcp_fix_spec.md` | Historical specification for the MCP server (PII filtering, id handling, `PB_*` classes), implemented by `mcp/` | read | |
+| `ingest/schemas/weaviate-pb-ollama.json` | `PB_*` schema snapshot of the legacy local index (`vectorizer: none`). Production schema is defined in `mcp/pb_mcp/index_schema.py` | | |
+| `ingest/skills/people-balkans-analyst/SKILL.md` | Agent skill: how to answer questions with the PeopleBalkans MCP tools and how to format answers | load into an agent | |
