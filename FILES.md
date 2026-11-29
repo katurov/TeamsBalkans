@@ -22,7 +22,7 @@ Environment variables are documented in [`mcp/.env.example`](mcp/.env.example); 
 | `server.py` | Entry point: FastMCP app (7 tools, resource, 3 prompts), `/health` and `/` routes, prefix middleware, ASGI composition (Prefix → Auth → OAuth router → MCP), uvicorn runner | Run: `python -m pb_mcp.server`. Env: core env, `MCP_HOST`, `MCP_PORT`, `PB_PUBLIC_HOSTS`, `PB_FORWARDED_PREFIX`, `PB_PUBLIC_BASE_URL` |
 | `config.py` | `Settings` dataclass read from the environment (the only place that reads secrets) | All variables of `.env.example` |
 | `auth.py` | Static Bearer tokens: `TokenStore` (SHA-256 hashes, hot reload), per-label `RateLimiter`, `AuthMiddleware` (401/403/429, scope check for `ask`, accepts OAuth access tokens) | Env: `PB_TOKENS_FILE`, `PB_RATE_LIMIT_PER_MIN`, `PB_ASK_RATE_LIMIT_PER_MIN` |
-| `oauth.py` | Embedded OAuth 2.1 authorization server: metadata, DCR, consent page (static token), PKCE, token/refresh/rotation, revocation, SQLite store, redirect allowlist, brute-force guard | Env: `PB_PUBLIC_BASE_URL`, `PB_OAUTH_*`. Output: `oauth.sqlite`, `form_secret.key` in the DB dir |
+| `oauth.py` | Embedded OAuth 2.1 authorization server: metadata, DCR, Google-issued Gemini client IDs (user-bound redirect only), consent page (static token), PKCE, token/refresh/rotation, revocation, SQLite store, redirect allowlist, brute-force guard | Env: `PB_PUBLIC_BASE_URL`, `PB_OAUTH_*`. Output: `oauth.sqlite`, `form_secret.key` in the DB dir |
 | `landing.py` | HTML landing page for `/` (what this is, endpoint, how to connect) | |
 | `service.py` | Tool logic: search, profile, events, connections, talk, ask, SPARQL, health; `ToolFailure` errors with hints | |
 | `backends.py` | Async clients for Fuseki (read-only `/query`) and Weaviate GraphQL; `BackendError` | Core env |
@@ -55,7 +55,7 @@ Environment variables are documented in [`mcp/.env.example`](mcp/.env.example); 
 | `test_sparql_guard.py` | Read-only SPARQL enforcement, injections | offline |
 | `test_schema.py` | Weaviate class definitions | offline |
 | `test_auth.py` | Bearer auth, rate limits, hot reload (dummy app + real middleware) | offline |
-| `test_oauth.py` | Full OAuth flow: metadata, DCR, redirect policy, PKCE, code → token, refresh rotation and reuse, revoke, static-token revocation, scopes, CSRF, brute force, real client IP, Gemini persistent refresh, landing page | offline |
+| `test_oauth.py` | Full OAuth flow: metadata, DCR, redirect policy, PKCE, code → token, refresh rotation and reuse, revoke, static-token revocation, scopes, CSRF, brute force, real client IP, Gemini persistent refresh, Google-issued Gemini client ID (accepted only with a user-bound Google redirect), landing page | offline |
 | `test_integration.py` | Tools against live Fuseki/Weaviate, PII never leaks, HTTP endpoint requires a token | live (`.env`, `PB_TEST_TOKEN`) |
 | `test_golden.py` + `golden.yaml` | 24 golden questions (2 use the LLM) | live |
 

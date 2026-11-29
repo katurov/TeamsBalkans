@@ -42,7 +42,7 @@ hands out personal tokens. Landing page with connection instructions: https://te
     hot reload of the hash file;
   - *OAuth 2.1* (for web connectors): embedded authorization server — RFC 8414 / OIDC discovery, RFC 9728
     protected-resource metadata, open Dynamic Client Registration (RFC 7591) limited to an allowlist of redirect URIs,
-    PKCE S256 only, RFC 9207 `iss`, RFC 8707 `resource`, RFC 7009 revocation. There are no user accounts: on the
+    platform-issued Gemini client IDs (see below), PKCE S256 only, RFC 9207 `iss`, RFC 8707 `resource`, RFC 7009 revocation. There are no user accounts: on the
     consent page the person pastes their static token; the grant is bound to that token's label, so revoking the
     token also kills all its OAuth grants. Access token 1 h, refresh token 30 days with rotation and reuse detection
     (Google redirect hosts get a non-rotating "persistent" refresh token, as Google requires).
@@ -85,8 +85,11 @@ Ask the owner for a personal token first. Endpoint: `https://teamsbalkans.teamof
 - **Gemini (gemini.google.com)** — [help](https://support.google.com/gemini/answer/17209137):
   *Settings → Connected Apps* (or *Personal Intelligence → Connected Apps*) → *Custom apps → "Add a custom app"*,
   enter the URL, *Next*, follow the OAuth page. Google's requirements: 18+, in the US, personal Google account,
-  History on, English only. If Dynamic Client Registration fails, ask the owner for a Client ID/Secret and enter them
-  under *Advanced features → Show more* (see "OAuth administration").
+  History on, English only. Leave *Advanced features* empty. Gemini may skip `/register` and start the flow with a
+  client ID issued by Google; the server accepts it only together with a Google user-bound redirect URI
+  (`https://oauth-redirect.googleusercontent.com/r/user_bound_custom-mcp-…`) and stores it as a public client bound
+  to that single redirect URI after the token is accepted on the consent page. As a fallback, ask the owner for a
+  Client ID/Secret and enter them under *Advanced features → Show more* (see "OAuth administration").
 - **Claude Code**:
   `claude mcp add --transport http peoplebalkans https://teamsbalkans.teamof.top/mcp --header "Authorization: Bearer <token>"`
 - **Cursor** (`~/.cursor/mcp.json`):
@@ -147,6 +150,10 @@ $A revoke-grant <grant_id> ; $A revoke-label pb-03 ; $A delete-client <client_id
 # manual Client ID/Secret (e.g. Gemini without DCR); the secret is written to oauth/manual_clients/<id>.txt (0600), never printed
 $A add-client --name Gemini --redirect-uri 'https://oauth-redirect.googleusercontent.com/r/*'
 ```
+
+Gemini clients created automatically from a Google-issued client ID are listed with source `auto`; remove one with
+`delete-client <client_id>`. Unused `auto` clients are cleaned up like DCR clients. Set `PB_OAUTH_AUTO_CLIENT_HOSTS=`
+(empty) to switch this off and require DCR or a manual client.
 
 Allowed redirect URIs (default `PB_OAUTH_REDIRECT_ALLOWLIST`), taken from the vendors' documentation:
 Google `https://oauth-redirect{,-sandbox,-test}.googleusercontent.com/{r,a}/*`; Claude

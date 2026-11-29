@@ -422,3 +422,69 @@ def test_landing_page_public(env):
     assert f"{BASE}/mcp" in h and "Connected Apps" in h and "Add custom connector" in h and "Add custom MCP server" in h
     for s in STATIC.values():
         assert s not in h
+
+
+GEMINI_UB = "https://oauth-redirect.googleusercontent.com/r/user_bound_custom-mcp-5fc3c582fb9067ef38593b78"
+GOOGLE_CID = "mPxxo9-J40UwRu-_Up9pR6qjpPJKF8Bj6n2WFmEqTow"
+
+
+def test_gemini_platform_issued_client(env):
+    """Gemini starts /authorize with a Google-issued client_id and no /register (seen in production)."""
+    c, srv, *_ = env
+    v, ch = pkce()
+    page = consent(c, GOOGLE_CID, ch, ru=GEMINI_UB)
+    assert page.status_code == 200 and "Google" in page.text
+    assert srv.db.one("SELECT COUNT(*) n FROM clients")["n"] == 0          # nothing stored before consent
+    assert approve(c, page, "wrong-token").status_code == 401
+    assert srv.db.one("SELECT COUNT(*) n FROM clients")["n"] == 0
+    r = approve(c, page, STATIC["pb-01"])
+    assert r.status_code == 302 and r.headers["location"].startswith(GEMINI_UB + "?")
+    row = srv.db.one("SELECT * FROM clients WHERE client_id=?", (GOOGLE_CID,))
+    assert row["source"] == "auto" and row["secret_hash"] is None and json.loads(row["redirect_uris"]) == [GEMINI_UB]
+    code = parse_qs(urlsplit(r.headers["location"]).query)["code"][0]
+    # Gemini may authenticate with basic auth and some secret; the client is public, PKCE protects the code
+    basic = base64.b64encode(f"{GOOGLE_CID}:whatever".encode()).decode()
+    t = c.post("/token", data={"grant_type": "authorization_code", "code": code, "redirect_uri": GEMINI_UB,
+                               "code_verifier": v}, headers={"Authorization": f"Basic {basic}"})
+    assert t.status_code == 200, t.text
+    tok = t.json()
+    assert mcp(c, tok["access_token"]).status_code == 200
+    r2 = c.post("/token", data={"grant_type": "refresh_token", "refresh_token": tok["refresh_token"], "client_id": GOOGLE_CID})
+    assert r2.status_code == 200 and r2.json()["refresh_token"] == tok["refresh_token"]   # persistent linking
+    # second connection by the same Google client works; the stored client stays bound to its redirect URI
+    _, ch2 = pkce()
+    assert consent(c, GOOGLE_CID, ch2, ru=GEMINI_UB).status_code == 200
+    other = "https://oauth-redirect.googleusercontent.com/r/user_bound_custom-mcp-000000000000000000000000"
+    assert consent(c, GOOGLE_CID, ch2, ru=other).status_code == 400
+
+
+@pytest.mark.parametrize("cid,ru", [
+    (GOOGLE_CID, "https://evil.example/r/user_bound_custom-mcp-5fc3c582fb9067ef38593b78"),
+    (GOOGLE_CID, "https://oauth-redirect.googleusercontent.com/r/my-project"),           # not user-bound
+    (GOOGLE_CID, "https://oauth-redirect.googleusercontent.com/a/user_bound_custom-mcp-1"),
+    (GOOGLE_CID, "http://oauth-redirect.googleusercontent.com/r/user_bound_custom-mcp-1"),
+    (GOOGLE_CID, "https://oauth-redirect.googleusercontent.com:8443/r/user_bound_custom-mcp-1"),
+    (GOOGLE_CID, GEMINI_UB + "?x=1"),
+    (GOOGLE_CID, "https://oauth-redirect.googleusercontent.com/r/user_bound_custom-mcp-1/../x"),
+    (GOOGLE_CID, "https://claude.ai/api/mcp/auth_callback"),
+    ("short", GEMINI_UB),
+    ("pbc_" + "0" * 32, GEMINI_UB),                                                     # our own namespace
+    ("bad id with spaces!!!!!", GEMINI_UB),
+])
+def test_unknown_client_still_rejected(env, cid, ru):
+    c, srv, *_ = env
+    _, ch = pkce()
+    r = consent(c, cid, ch, ru=ru)
+    assert r.status_code == 400 and "location" not in r.headers
+    assert srv.db.one("SELECT COUNT(*) n FROM clients")["n"] == 0
+
+
+def test_auto_clients_can_be_disabled(tmp_path):
+    f = tmp_path / "tokens.json"
+    write_tokens(f, ["pb-01"])
+    store = TokenStore(str(f))
+    srv = OAuthServer(store, base_url=BASE, db_path=str(tmp_path / "o.sqlite"), redirect_allowlist=DEFAULT_REDIRECT_ALLOWLIST,
+                      secret=b"k" * 32, auto_client_hosts="")
+    c = TestClient(AuthMiddleware(OAuthRouter(Starlette(routes=[]), srv), store, RateLimiter(1000, 1000), srv), base_url=BASE)
+    _, ch = pkce()
+    assert consent(c, GOOGLE_CID, ch, ru=GEMINI_UB).status_code == 400

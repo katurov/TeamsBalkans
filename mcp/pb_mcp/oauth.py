@@ -6,6 +6,10 @@
 * RFC 8414 / OIDC discovery, RFC 9728 protected-resource metadata, RFC 7591 open DCR (redirect URIs
   must match PB_OAUTH_REDIRECT_ALLOWLIST), PKCE S256 only, RFC 9207 `iss` on every authorization
   response, RFC 8707 `resource`, RFC 7009 revocation.
+* Platform-issued clients: Gemini may call /authorize with a client_id issued by Google and no prior
+  /register.  It is accepted only with a Google user-bound redirect URI
+  (https://<PB_OAUTH_AUTO_CLIENT_HOSTS>/r/user_bound_custom-mcp-<id>) and stored as a public client bound
+  to that one redirect URI after the user approves with a valid static token.
 * Access token 1 h, refresh token 30 days with rotation and replay detection (re-use of a rotated
   refresh token revokes the whole grant).  Exception: clients whose redirect URIs are on
   PB_OAUTH_PERSISTENT_REFRESH_HOSTS (Google/Gemini) get "persistent linking" — the same refresh
@@ -21,6 +25,7 @@ import html
 import json
 import logging
 import os
+import re
 import secrets
 import sqlite3
 import threading
@@ -58,6 +63,15 @@ DEFAULT_REDIRECT_ALLOWLIST = ",".join([
 ])
 DEFAULT_PERSISTENT_HOSTS = ("oauth-redirect.googleusercontent.com,oauth-redirect-sandbox.googleusercontent.com,"
                             "oauth-redirect-test.googleusercontent.com")
+
+# Gemini (Google account linking) may start /authorize with a client_id issued by Google itself, without calling
+# /register first.  Such a client is accepted only when its redirect_uri is a Google user-bound relay URL on one of
+# these hosts (https, exact host, path /r/user_bound_custom-mcp-<id>, no query or fragment); it is stored as a public
+# client bound to that single redirect_uri once the user approves with a valid static token.
+DEFAULT_AUTO_CLIENT_HOSTS = DEFAULT_PERSISTENT_HOSTS
+AUTO_CLIENT_ID_RE = re.compile(r"^[A-Za-z0-9_-]{20,128}$")
+AUTO_CLIENT_PATH_RE = re.compile(r"^/r/user_bound_custom-mcp-[A-Za-z0-9_-]{1,128}$")
+AUTO_CLIENT_NAME = "Google Gemini (custom app)"
 
 OAUTH_PATHS = {"/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/mcp",
                "/.well-known/openid-configuration", "/.well-known/openid-configuration/mcp",
@@ -268,7 +282,7 @@ class Store:
                 "(grant_id NOT IN (SELECT grant_id FROM tokens) AND created<? AND grant_id NOT IN (SELECT grant_id FROM codes))",
                 (keep, now - 86400)).rowcount
             out["dcr_clients"] = db.execute(
-                "DELETE FROM clients WHERE source='dcr' AND COALESCE(last_used, created)<? "
+                "DELETE FROM clients WHERE source IN ('dcr','auto') AND COALESCE(last_used, created)<? "
                 "AND client_id NOT IN (SELECT client_id FROM grants WHERE revoked IS NULL)", (old,)).rowcount
             return out
         return self.tx(f)
@@ -289,7 +303,8 @@ class OAuthServer:
 
     def __init__(self, token_store, base_url: str | None = None, db_path: str | None = None,
                  redirect_allowlist: str | None = None, persistent_hosts: str | None = None,
-                 secret: bytes | None = None, failure_guard: FailureGuard | None = None):
+                 secret: bytes | None = None, failure_guard: FailureGuard | None = None,
+                 auto_client_hosts: str | None = None):
         self.static = token_store
         self.base = (base_url or _env("PB_PUBLIC_BASE_URL", "https://teamsbalkans.teamof.top")).rstrip("/")
         self.issuer = self.base
@@ -302,6 +317,9 @@ class OAuthServer:
         self.persistent_hosts = {h.strip().lower() for h in
                                  (persistent_hosts if persistent_hosts is not None
                                   else _env("PB_OAUTH_PERSISTENT_REFRESH_HOSTS", DEFAULT_PERSISTENT_HOSTS)).split(",") if h.strip()}
+        self.auto_hosts = {h.strip().lower() for h in
+                           (auto_client_hosts if auto_client_hosts is not None
+                            else _env("PB_OAUTH_AUTO_CLIENT_HOSTS", DEFAULT_AUTO_CLIENT_HOSTS)).split(",") if h.strip()}
         self.secret = secret or self._load_secret()
         self.guard = failure_guard or FailureGuard(int(_env("PB_OAUTH_FAILS_PER_IP", "5")),
                                                    int(_env("PB_OAUTH_FAILS_GLOBAL", "30")), 600)
@@ -366,6 +384,27 @@ class OAuthServer:
 
     def _client(self, client_id: str):
         return self.db.one("SELECT * FROM clients WHERE client_id=?", (client_id or "",))
+
+    def _auto_client(self, client_id: str, ru: str) -> dict | None:
+        """A not-yet-stored platform-issued client (see DEFAULT_AUTO_CLIENT_HOSTS), or None."""
+        cid = str(client_id or "")
+        if not self.auto_hosts or not AUTO_CLIENT_ID_RE.match(cid) or cid.startswith("pbc_"):
+            return None
+        try:
+            u = urlsplit(str(ru or ""))
+            port = u.port
+        except ValueError:
+            return None
+        if (u.scheme != "https" or (u.hostname or "").lower() not in self.auto_hosts or port is not None
+                or "@" in u.netloc or u.query or u.fragment or not AUTO_CLIENT_PATH_RE.match(u.path or "")):
+            return None
+        if not self.policy.allowed(ru):
+            return None
+        return {"client_id": cid, "secret_hash": None, "name": AUTO_CLIENT_NAME, "redirect_uris": json.dumps([ru]),
+                "auth_method": "none", "source": "auto", "created": None, "last_used": None}
+
+    def _client_or_auto(self, client_id: str, ru: str):
+        return self._client(client_id) or self._auto_client(client_id, ru)
 
     def _client_allows(self, client_row, ru: str) -> bool:
         if not ru or not self.policy.allowed(ru):
@@ -575,8 +614,10 @@ button.primary{{background:#1a73e8;color:#fff;border-color:#1a73e8}}li{{margin:4
 
     def _validate_authz(self, p: dict):
         """Returns (client_row, redirect_uri) or raises: ('page', msg) or ('redirect', error, desc)."""
-        client = self._client(p.get("client_id", ""))
+        client = self._client_or_auto(p.get("client_id", ""), p.get("redirect_uri", ""))
         if not client:
+            log.info("authorize unknown client id=%s redirect_host=%s", str(p.get("client_id", ""))[:16],
+                     (urlsplit(str(p.get("redirect_uri", ""))).netloc or "-")[:80])
             raise _PageErr("Неизвестный client_id. Переподключите коннектор (клиент мог быть удалён).")
         uris = json.loads(client["redirect_uris"])
         ru = p.get("redirect_uri") or (uris[0] if len(uris) == 1 and "*" not in uris[0] else "")
@@ -616,7 +657,9 @@ button.primary{{background:#1a73e8;color:#fff;border-color:#1a73e8}}li{{margin:4
             for s in SCOPES if s in scopes or s == "pb.read")
         warn = ('<p class="warn">Внимание: этот клиент получает ответ только на локальный адрес (localhost). '
                 'Разрешайте, только если вы сами запускаете этот клиент на своём компьютере.</p>') if all_loop else ""
-        src = "зарегистрирован вручную владельцем" if client["source"] == "manual" else "зарегистрировался автоматически (DCR)"
+        src = {"manual": "зарегистрирован вручную владельцем",
+               "auto": "идентификатор выдан Google, ответ уходит только на адрес Google для вашего аккаунта"}.get(
+            client["source"], "зарегистрировался автоматически (DCR)")
         err = f'<p class="warn">{html.escape(error)}</p>' if error else ""
         body = f"""<h1>Доступ к PeopleBalkans MCP</h1>
 <p>Приложение <b>{html.escape(name)}</b> ({src}) просит доступ к базе PeopleBalkans.</p>
@@ -647,7 +690,7 @@ button.primary{{background:#1a73e8;color:#fff;border-color:#1a73e8}}li{{margin:4
         req = self._unsign(str(form.get("req", "")))
         if not req:
             return self._error_page("Форма устарела (больше 15 минут). Начните подключение заново.")
-        client = self._client(req["cid"])
+        client = self._client_or_auto(req["cid"], req["ru"])
         if not client or not self._client_allows(client, req["ru"]):
             return self._error_page("Клиент больше не зарегистрирован.")
         ru, state = req["ru"], req.get("st")
@@ -674,6 +717,9 @@ button.primary{{background:#1a73e8;color:#fff;border-color:#1a73e8}}li{{margin:4
         now = int(time.time())
 
         def f(db):
+            if client["source"] == "auto" and client["created"] is None:
+                db.execute("INSERT OR IGNORE INTO clients VALUES (?,?,?,?,?,?,?,NULL)",
+                           (client["client_id"], None, client["name"], client["redirect_uris"], "none", "auto", now))
             db.execute("INSERT INTO grants VALUES (?,?,?,?,?,?,NULL,NULL)", (gid, client["client_id"], label, scopes, req["rs"], now))
             db.execute("INSERT INTO codes VALUES (?,?,?,?,?,?,?,?,NULL)",
                        (_h(code), gid, client["client_id"], ru, req["ch"], scopes, req["rs"], now + self.CODE_TTL))
