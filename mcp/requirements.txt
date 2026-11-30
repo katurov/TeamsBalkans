@@ -5,3 +5,4 @@ pydantic>=2.7,<3
 uvicorn>=0.30
 starlette>=0.40
 PyYAML>=6
+pyoxigraph==0.5.13

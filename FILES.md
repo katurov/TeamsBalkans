@@ -23,16 +23,17 @@ Environment variables are documented in [`mcp/.env.example`](mcp/.env.example); 
 | `config.py` | `Settings` dataclass read from the environment (the only place that reads secrets) | All variables of `.env.example` |
 | `auth.py` | Static Bearer tokens: `TokenStore` (SHA-256 hashes, hot reload), per-label `RateLimiter`, `AuthMiddleware` (401/403/429, scope check for `ask`, accepts OAuth access tokens) | Env: `PB_TOKENS_FILE`, `PB_RATE_LIMIT_PER_MIN`, `PB_ASK_RATE_LIMIT_PER_MIN` |
 | `oauth.py` | Embedded OAuth 2.1 authorization server: metadata, DCR, Google-issued Gemini client IDs (user-bound redirect only), consent page (static token), PKCE, token/refresh/rotation, revocation, SQLite store, redirect allowlist, brute-force guard | Env: `PB_PUBLIC_BASE_URL`, `PB_OAUTH_*`. Output: `oauth.sqlite`, `form_secret.key` in the DB dir |
-| `oauth_trace.py` | Optional request/response trace of the OAuth flow and of 401/403 on `/mcp` (one JSON line per request, secrets masked) | Env: `PB_OAUTH_TRACE=1`. Output: log lines `TRACE {...}` from logger `pb_mcp.oauth.trace` |
+| `oauth_trace.py` | Optional (off by default) request/response trace of the OAuth flow and of 401/403 on `/mcp` (one JSON line per request, secrets masked) | Env: `PB_OAUTH_TRACE=1`. Output: log lines `TRACE {...}` from logger `pb_mcp.oauth.trace` |
 | `landing.py` | HTML landing page for `/` (what this is, endpoint, how to connect) | |
-| `service.py` | Tool logic: search, profile, events, connections, talk, ask, SPARQL, health; `ToolFailure` errors with hints | |
+| `service.py` | Tool logic: search, profile, events, connections, talk, ask (answer-language detection and prompt), SPARQL, health; `ToolFailure` errors with hints | |
 | `backends.py` | Async clients for Fuseki (read-only `/query`) and Weaviate GraphQL; `BackendError` | Core env |
 | `catalog.py` | In-memory entity catalog built from the graph (kinds, labels, private literals to hide), refreshed every `PB_CATALOG_TTL` s | |
 | `index_schema.py` | Definitions of the Weaviate classes `PB_Entity`, `PB_EventText`, `PB_DocumentBlock`, `PB_CanonicalQuote` and their modules | Env: `PB_GATEWAY_URL`, `PB_EMBED_MODEL`, `PB_RERANK_MODEL`, `PB_LLM_MODEL` |
 | `models.py` | Pydantic output models (structured output / `outputSchema`) | |
 | `ns.py` | RDF namespaces and prefixes, id normalisation (slug / CURIE / IRI / UUID), deterministic UUIDs | |
 | `redact.py` | Masks emails, phones, IBANs, personal ids, invite links, quoted mail tails in all output | Env: `PB_EMAIL_ALLOWLIST` |
-| `sparql_guard.py` | Parses SPARQL (rdflib), allows read-only forms only, adds prefixes and LIMIT | Env: `PB_SPARQL_MAX_ROWS`, `PB_SPARQL_TIMEOUT` |
+| `sparql_guard.py` | Parses SPARQL (rdflib), allows read-only forms only (no SERVICE/FROM/LOAD, also inside subqueries), adds prefixes and LIMIT | Env: `PB_SPARQL_MAX_ROWS`, `PB_SPARQL_TIMEOUT` |
+| `public_graph.py` | Public view for `query_sparql`: builds a copy of the graph without private triples and runs user SPARQL on it in an Oxigraph worker process (timeout kill, memory cap) | Env: `PB_SPARQL_TIMEOUT`, `PB_SPARQL_WORKER_MEM` |
 | `text.py` | Text folding / transliteration (Cyrillic ↔ Latin), tokens, city synonyms | |
 | `golden.py` | Golden-set runner used by pytest and `scripts/run_golden.py` | Input: `tests/golden.yaml` |
 
@@ -54,6 +55,8 @@ Environment variables are documented in [`mcp/.env.example`](mcp/.env.example); 
 | `conftest.py` | Fixtures; skips `live` tests when `FUSEKI_PASS` is not set | |
 | `test_redact.py` | PII masking (fake emails/phones in fixtures) | offline |
 | `test_sparql_guard.py` | Read-only SPARQL enforcement, injections | offline |
+| `test_sparql_privacy.py` | Public view: bypass attempts (variable predicates, regex FILTER, property paths, DESCRIBE/CONSTRUCT, GRAPH, subqueries, VALUES, computed IRIs, SERVICE) see no private data; timeout kill and recovery (synthetic data) | offline |
+| `test_language.py` | English self-documentation (instructions, tools, prompts, resource, errors); question-language detection (ru/en/sr) and the `ask` prompt language rule | offline |
 | `test_schema.py` | Weaviate class definitions | offline |
 | `test_auth.py` | Bearer auth, rate limits, hot reload (dummy app + real middleware) | offline |
 | `test_oauth.py` | Full OAuth flow: metadata, DCR, redirect policy, PKCE, code → token, refresh rotation and reuse, revoke, static-token revocation, scopes, CSRF, brute force, real client IP, Gemini persistent refresh, Google-issued Gemini client ID (accepted only with a user-bound Google redirect), landing page | offline |
@@ -69,7 +72,7 @@ Environment variables are documented in [`mcp/.env.example`](mcp/.env.example); 
 | `mcp/deploy/docker-compose.yml` | Service `pb-mcp`: host network, read-only FS, `.env`, mounts `./auth` (ro) and `./oauth` (rw), memory limit, log rotation; image tag from `PB_TAG` |
 | `mcp/deploy/nginx-teamsbalkans.teamof.top.conf` | nginx server block: ACME webroot + HTTP→HTTPS on :80, TLS proxy to `127.0.0.1:7353` with streaming settings on :443 |
 | `mcp/.env.example` | Template of every environment variable, without values |
-| `mcp/requirements.txt` / `requirements-dev.txt` | Runtime dependencies (`mcp[cli]==1.30.0`, httpx, rdflib, pydantic, uvicorn, starlette, PyYAML) / + test dependencies |
+| `mcp/requirements.txt` / `requirements-dev.txt` | Runtime dependencies (`mcp[cli]==1.30.0`, httpx, rdflib, pydantic, uvicorn, starlette, PyYAML, pyoxigraph) / + test dependencies |
 | `mcp/pytest.ini` | asyncio mode, test path, markers (`live`, `llm`) |
 | `mcp/.gitignore`, `mcp/.dockerignore` | Keep secrets and caches out of git and the image |
 | `mcp/README.md` | Short pointer to this documentation and a quick start |

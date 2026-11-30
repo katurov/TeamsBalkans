@@ -8,10 +8,10 @@ from typing import Any
 
 log = logging.getLogger("pb_mcp.redact")
 
-EMAIL_MASK = "[email скрыт]"
-PHONE_MASK = "[телефон скрыт]"
-THREAD_MASK = "[цитируемая переписка удалена]"
-SECRET_MASK = "[скрыто]"
+EMAIL_MASK = "[email hidden]"
+PHONE_MASK = "[phone hidden]"
+THREAD_MASK = "[quoted correspondence removed]"
+SECRET_MASK = "[hidden]"
 
 EMAIL_RE = re.compile(r"(?<![\w.+-])[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}(?![\w-])")
 # international: +381 64 123 4567, 00381641234567, +1 (555) 123-4567

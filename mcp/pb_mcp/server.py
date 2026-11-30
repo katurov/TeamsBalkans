@@ -56,11 +56,23 @@ log = logging.getLogger("pb_mcp")
 settings = get_settings()
 svc = Service(settings)
 
-INSTRUCTIONS = """PeopleBalkans — аналитик технологического сообщества Балкан (Сербия и соседи): люди, организации,
-события, доклады, площадки, продукты. Источник истины — граф знаний (Fuseki), поиск — гибридный индекс Weaviate.
-Типичный порядок: search -> get_profile / get_talk -> connections; события по фильтрам — find_events;
-короткий ответ со ссылками — ask; точные выборки — query_sparql (только чтение).
-Всегда ссылайтесь на id из ответов. Контакты (email, телефоны) маскируются."""
+INSTRUCTIONS = """PeopleBalkans is a knowledge graph of the Balkan tech community (Serbia and neighbours): people,
+organizations, events, talks, venues, products, topics and quotes. The source of truth is an RDF graph; search uses a
+hybrid (BM25 + vector + reranker) index.
+
+Typical flow: search -> get_profile (people, organizations, places) or get_talk (talks, events) -> connections.
+Use find_events for events filtered by topic/city/organizer/dates, ask for a short sourced answer, and query_sparql
+(read-only) for exact selections.
+
+Language rules:
+- Always reply to the user in the language of the user's question (Russian, English, Serbian, ...).
+- Tools return graph data as stored, in its original language (often Russian, Serbian or English); do not expect
+  the tools to translate it. Translate or summarize it yourself in the user's language, keep names and titles as
+  they are (or give the original in parentheses).
+- ask is the exception: its answer is generated in the language of the question (or of its lang argument).
+
+Always cite the ids from tool results (e.g. [person_pavel_katurov]). Contact details (emails, phone numbers) are
+masked and private correspondence is never returned."""
 
 hosts = [h.strip() for h in settings.public_hosts.split(",") if h.strip()]
 _base_host = urlsplit(settings.public_base_url).hostname if settings.public_base_url else None
@@ -103,122 +115,128 @@ def _fail(e: Exception) -> ToolError:
     if isinstance(e, ToolFailure):
         return ToolError(e.render())
     if isinstance(e, BackendError):
-        return ToolError(f"{e.code}: {e.message}. Подсказка: повторите позже")
+        return ToolError(f"{e.code}: {e.message}. Hint: retry later")
     if isinstance(e, InvalidId):
         return ToolError(f"invalid_argument: {e}")
     log.exception("internal error")
-    return ToolError(f"internal_error: {type(e).__name__}. Подсказка: повторите запрос или упростите его")
+    return ToolError(f"internal_error: {type(e).__name__}. Hint: retry or simplify the request")
 
 
 IdArg = Annotated[str, Field(min_length=1, max_length=300,
-                             description="slug (person_pavel_katurov), CURIE (pbe:person_pavel_katurov), полный IRI "
-                                         "(https://teamsbalkans.teamof.top/entity/...) или uuid; точное имя тоже принимается")]
-DateArg = Annotated[Optional[str], Field(None, pattern=r"^\d{4}(-\d{2}(-\d{2})?)?$", description="YYYY-MM-DD (или YYYY, YYYY-MM), напр. 2026-01-01")]
+                             description="Entity id: slug (person_pavel_katurov), CURIE (pbe:person_pavel_katurov), full IRI "
+                                         "(https://teamsbalkans.teamof.top/entity/...) or uuid; an exact name is accepted too")]
+DateArg = Annotated[Optional[str], Field(None, pattern=r"^\d{4}(-\d{2}(-\d{2})?)?$", description="Date YYYY-MM-DD (or YYYY, YYYY-MM), e.g. 2026-01-01")]
 
 
-@mcp.tool(annotations=RO, title="Гибридный поиск")
+@mcp.tool(annotations=RO, title="Hybrid search")
 async def search(
-    query: Annotated[str, Field(min_length=1, max_length=500, description="Имя, тема или вопрос, напр. 'Павел Катуров', 'взлом прошивок', 'GITEX AI Belgrade'")],
-    type: Annotated[Literal["all", "entity", "event", "talk", "block", "quote"], Field(description="Что искать: all | entity (люди, организации, места, продукты) | event | talk | block (фрагменты текстов/стенограмм) | quote")] = "all",
-    city: Annotated[Optional[str], Field(None, max_length=100, description="Фильтр по городу (Belgrade/Beograd/Белград, Novi Sad, Online...)")] = None,
+    query: Annotated[str, Field(min_length=1, max_length=500, description="Name, topic or question in any language, e.g. 'Pavel Katurov', 'Павел Катуров', 'firmware hacking', 'GITEX AI Belgrade'")],
+    type: Annotated[Literal["all", "entity", "event", "talk", "block", "quote"], Field(description="What to search: all | entity (people, organizations, places, products) | event | talk | block (fragments of texts/transcripts) | quote")] = "all",
+    city: Annotated[Optional[str], Field(None, max_length=100, description="City filter; any spelling works (Belgrade/Beograd/Београд/Белград, Novi Sad, Niš, Online...)")] = None,
     date_from: DateArg = None,
     date_to: DateArg = None,
-    limit: Annotated[int, Field(ge=1, le=50, description="Сколько результатов вернуть (1–50)")] = 10,
-    alpha: Annotated[float, Field(ge=0.0, le=1.0, description="Баланс гибрида: 0 = только BM25, 1 = только вектор")] = 0.5,
-    offset: Annotated[int, Field(ge=0, le=500, description="Смещение для пагинации")] = 0,
+    limit: Annotated[int, Field(ge=1, le=50, description="Number of results (1-50)")] = 10,
+    alpha: Annotated[float, Field(ge=0.0, le=1.0, description="Hybrid balance: 0 = keyword (BM25) only, 1 = vector only")] = 0.5,
+    offset: Annotated[int, Field(ge=0, le=500, description="Pagination offset")] = 0,
 ) -> M.SearchResult:
-    """Гибридный поиск (BM25 + вектор + reranker) по сущностям, событиям, докладам, текстам и цитатам.
-    Точное совпадение имени/алиаса всегда первым. Для каждого результата — причина совпадения.
-    Дальше: id -> get_profile (люди/организации/места) или get_talk (доклады/события)."""
+    """Hybrid search (BM25 + vector + reranker) over entities, events, talks, text fragments and quotes.
+    An exact name/alias match always comes first; every hit says why it matched. Titles and snippets are returned
+    as stored (original language). Next step: pass a hit id to get_profile (people/organizations/places) or
+    get_talk (talks/events)."""
     try:
         return await svc.search(query, type, city, date_from, date_to, limit, alpha, offset)
     except Exception as e:
         raise _fail(e)
 
 
-@mcp.tool(annotations=RO, title="Досье сущности")
+@mcp.tool(annotations=RO, title="Entity profile")
 async def get_profile(
     id: IdArg,
-    detail: Annotated[Literal["short", "full"], Field(description="short — кратко (до 8 связей в группе); full — все связи, хронология, все источники")] = "short",
+    detail: Annotated[Literal["short", "full"], Field(description="short: summary (up to 8 relations per group); full: all relations, timeline and all sources")] = "short",
 ) -> M.Profile:
-    """Досье человека, организации, места, продукта или события: имена и алиасы, роли, связи в обе стороны
-    (выступления, участие, организация, сотрудники, события на площадке...), хронология и источники (dcterms:source).
-    Используйте после search; для доклада с текстом и цитатами — get_talk."""
+    """Profile of a person, organization, place, product or event: names and aliases, roles, relations in both
+    directions (talks given, participation, organizing, staff, events at a venue...), timeline and sources
+    (dcterms:source). Data is returned as stored (original language). Use after search; for a talk with its text
+    and quotes use get_talk."""
     try:
         return await svc.get_profile(id, detail)
     except Exception as e:
         raise _fail(e)
 
 
-@mcp.tool(annotations=RO, title="Поиск событий")
+@mcp.tool(annotations=RO, title="Find events")
 async def find_events(
-    topic: Annotated[Optional[str], Field(None, max_length=200, description="Тема, напр. 'AI agents', 'reverse engineering', 'взлом прошивок'")] = None,
-    city: Annotated[Optional[str], Field(None, max_length=100, description="Город: Belgrade, Novi Sad, Niš, Online ...")] = None,
-    organizer: Annotated[Optional[str], Field(None, max_length=200, description="Организатор, площадка или серия: id (org_startit) или имя ('Startit AI Hub')")] = None,
+    topic: Annotated[Optional[str], Field(None, max_length=200, description="Topic in any language, e.g. 'AI agents', 'reverse engineering', 'взлом прошивок'")] = None,
+    city: Annotated[Optional[str], Field(None, max_length=100, description="City, any spelling: Belgrade/Beograd, Novi Sad, Niš, Online ...")] = None,
+    organizer: Annotated[Optional[str], Field(None, max_length=200, description="Organizer, venue or series: id (org_startit) or name ('Startit AI Hub')")] = None,
     date_from: DateArg = None,
     date_to: DateArg = None,
-    limit: Annotated[int, Field(ge=1, le=100, description="Размер страницы")] = 20,
-    offset: Annotated[int, Field(ge=0, description="Смещение для пагинации")] = 0,
-    include_talks: Annotated[bool, Field(description="Включать отдельные доклады (Talk), а не только события")] = True,
-    sort: Annotated[Literal["date_desc", "date_asc", "relevance"], Field(description="Сортировка: date_desc (сначала новые), date_asc, relevance")] = "date_desc",
+    limit: Annotated[int, Field(ge=1, le=100, description="Page size")] = 20,
+    offset: Annotated[int, Field(ge=0, description="Pagination offset")] = 0,
+    include_talks: Annotated[bool, Field(description="Include individual talks (Talk), not only events")] = True,
+    sort: Annotated[Literal["date_desc", "date_asc", "relevance"], Field(description="Sort order: date_desc (newest first), date_asc, relevance")] = "date_desc",
 ) -> M.EventsResult:
-    """События и доклады по теме, городу, организатору/площадке/серии и датам — без SPARQL.
-    Возвращает даты, место, организаторов, спикеров и родительское событие. Детали — get_talk(id)."""
+    """Events and talks filtered by topic, city, organizer/venue/series and dates, no SPARQL needed.
+    Returns dates, location, organizers, speakers and the parent event (names as stored). Details: get_talk(id)."""
     try:
         return await svc.find_events(topic, city, organizer, date_from, date_to, limit, offset, include_talks, sort)
     except Exception as e:
         raise _fail(e)
 
 
-@mcp.tool(annotations=RO, title="Связи между сущностями")
+@mcp.tool(annotations=RO, title="Connections")
 async def connections(
     a: IdArg,
     b: IdArg,
-    max_hops: Annotated[int, Field(ge=1, le=5, description="Максимальная длина пути (1–5)")] = 3,
-    max_paths: Annotated[int, Field(ge=1, le=10, description="Сколько кратчайших путей вернуть")] = 3,
+    max_hops: Annotated[int, Field(ge=1, le=5, description="Maximum path length (1-5)")] = 3,
+    max_paths: Annotated[int, Field(ge=1, le=10, description="How many shortest paths to return")] = 3,
 ) -> M.ConnectionsResult:
-    """Кратчайшие пути в графе между двумя сущностями (люди, организации, события, площадки), с предикатами
-    и направлением каждого шага. Пример: connections('person_pavel_katurov', 'org_startit')."""
+    """Shortest paths in the graph between two entities (people, organizations, events, venues), with the
+    predicate and direction of every step. Example: connections('person_pavel_katurov', 'org_startit')."""
     try:
         return await svc.connections(a, b, max_hops, max_paths)
     except Exception as e:
         raise _fail(e)
 
 
-@mcp.tool(annotations=RO, title="Доклад / событие подробно")
+@mcp.tool(annotations=RO, title="Talk or event details")
 async def get_talk(
     id: IdArg,
-    transcript_offset: Annotated[int, Field(ge=0, description="С какого блока текста/стенограммы начинать")] = 0,
-    transcript_blocks: Annotated[int, Field(ge=0, le=100, description="Сколько блоков текста вернуть (0 — без текста)")] = 20,
+    transcript_offset: Annotated[int, Field(ge=0, description="First text/transcript block to return")] = 0,
+    transcript_blocks: Annotated[int, Field(ge=0, le=100, description="Number of text blocks to return (0 = no text)")] = 20,
 ) -> M.Talk:
-    """Доклад или событие: докладчики и модераторы, родительское событие, место, организаторы, видео и документы,
-    текст/стенограмма (постранично) и цитаты. id — из search(type='talk'), find_events или get_profile."""
+    """Talk or event: speakers and moderators, parent event, venue, organizers, videos and documents, the
+    text/transcript (paged) and quotes, all as stored (original language). Get the id from search(type='talk'),
+    find_events or get_profile."""
     try:
         return await svc.get_talk(id, transcript_offset, transcript_blocks)
     except Exception as e:
         raise _fail(e)
 
 
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=False, openWorldHint=False), title="Вопрос аналитику")
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=False, openWorldHint=False), title="Ask the analyst")
 async def ask(
-    question: Annotated[str, Field(min_length=3, max_length=1000, description="Вопрос на естественном языке, напр. 'Кто выступал на Startit AI Hub в ноябре 2026?'")],
-    max_sources: Annotated[int, Field(ge=3, le=12, description="Сколько источников из поиска дать модели")] = 8,
+    question: Annotated[str, Field(min_length=3, max_length=1000, description="Question in natural language, any language, e.g. 'Who spoke at Startit AI Hub in November 2026?' or 'Кто выступал на Startit AI Hub в ноябре 2026?'")],
+    max_sources: Annotated[int, Field(ge=3, le=12, description="How many search hits to give the model as sources")] = 8,
+    lang: Annotated[Optional[str], Field(None, pattern=r"^[a-z]{2}$", description="Answer language as an ISO 639-1 code (en, ru, sr, ...). Omit to answer in the language of the question")] = None,
 ) -> M.AskResult:
-    """Короткий ответ на вопрос через LLM (OpenRouter через Weaviate generative-openai), строго по найденным
-    в графе источникам: каждое утверждение со ссылкой на id сущности/источника. При недоступности LLM — ошибка llm_unavailable."""
+    """Short answer generated by an LLM strictly from sources found in the graph; every claim cites the id of an
+    entity/source. The answer is written in the language of the question (or in lang). Fails with
+    llm_unavailable if the LLM is down; then use search / get_profile."""
     try:
-        return await svc.ask(question, max_sources)
+        return await svc.ask(question, max_sources, lang)
     except Exception as e:
         raise _fail(e)
 
 
-@mcp.tool(annotations=RO, title="SPARQL (только чтение)")
+@mcp.tool(annotations=RO, title="SPARQL (read-only)")
 async def query_sparql(
-    query: Annotated[str, Field(min_length=5, max_length=20000, description="SELECT / ASK / CONSTRUCT / DESCRIBE. Префиксы pbe: (сущности), pb: (онтология), schema:, dcterms:, rdfs:, owl: подставляются сами. Пример: SELECT ?t ?n WHERE { ?t a pb:Talk ; schema:name ?n } LIMIT 5")],
-    limit: Annotated[int, Field(ge=1, le=1000, description="LIMIT по умолчанию/максимум для запроса")] = 100,
+    query: Annotated[str, Field(min_length=5, max_length=20000, description="SELECT / ASK / CONSTRUCT / DESCRIBE. Prefixes pbe: (entities), pb: (ontology), schema:, dcterms:, rdfs:, owl: are added automatically. Example: SELECT ?t ?n WHERE { ?t a pb:Talk ; schema:name ?n } LIMIT 5")],
+    limit: Annotated[int, Field(ge=1, le=1000, description="Default/maximum LIMIT for the query")] = 100,
 ) -> M.SparqlResult:
-    """Точный read-only SPARQL по графу PeopleBalkans. UPDATE, SERVICE, FROM, LOAD запрещены; LIMIT подставляется,
-    таймаут 10 с. IRI сокращаются до CURIE, контакты маскируются, приватные ресурсы (письма) скрыты."""
+    """Exact read-only SPARQL over the public part of the PeopleBalkans graph. UPDATE, SERVICE, FROM, GRAPH data,
+    LOAD are not available; a LIMIT is enforced, timeout 10 s. Private resources (emails, letters) and contact
+    predicates are not part of the queryable data at all; IRIs are shortened to CURIEs, literals returned as stored."""
     try:
         return await svc.query_sparql(query, limit)
     except Exception as e:
@@ -229,26 +247,26 @@ async def query_sparql(
 def profile_markdown(p: M.Profile) -> str:
     lines = [f"# {p.name}", f"`{p.id}` · {p.type} · {p.iri}", ""]
     if p.also_known_as:
-        lines.append("Также: " + "; ".join(p.also_known_as))
+        lines.append("Also known as: " + "; ".join(p.also_known_as))
     if p.description:
         lines += ["", p.description]
     for k, v in p.attributes.items():
         lines.append(f"- **{k}**: {'; '.join(v)}")
     if p.links:
-        lines.append("- **ссылки**: " + " ".join(p.links))
+        lines.append("- **links**: " + " ".join(p.links))
     for g in p.relations:
         lines += ["", f"## {g.title} ({g.total})"]
         for it in g.items:
             lines.append(f"- {it.date or '—'} — {it.name} ({it.type}) — `{it.id}`")
         if g.total > len(g.items):
-            lines.append(f"- … и ещё {g.total - len(g.items)}")
+            lines.append(f"- … and {g.total - len(g.items)} more")
     if p.sources:
-        lines += ["", "## Источники"] + [f"- {s.name} `{s.id}`" + (f" {s.url}" if s.url else "") for s in p.sources]
+        lines += ["", "## Sources"] + [f"- {s.name} `{s.id}`" + (f" {s.url}" if s.url else "") for s in p.sources]
     return "\n".join(lines) + "\n"
 
 
-@mcp.resource("pb://entity/{slug}", name="entity", title="Досье сущности PeopleBalkans", mime_type="text/markdown",
-              description="Полное досье сущности по slug, напр. pb://entity/person_pavel_katurov")
+@mcp.resource("pb://entity/{slug}", name="entity", title="PeopleBalkans entity profile", mime_type="text/markdown",
+              description="Full profile of an entity by slug as Markdown (data as stored), e.g. pb://entity/person_pavel_katurov")
 async def entity_resource(slug: str) -> str:
     try:
         return profile_markdown(await svc.get_profile(slug, "full"))
@@ -257,35 +275,38 @@ async def entity_resource(slug: str) -> str:
 
 
 # ---------------------------------------------------------------- prompts
-@mcp.prompt(name="meeting_dossier", title="Досье перед встречей")
+@mcp.prompt(name="meeting_dossier", title="Meeting dossier")
 def meeting_dossier(person: str, context: str = "") -> str:
-    """Подготовить досье на человека перед встречей."""
-    return (f"Подготовь краткое досье перед встречей с «{person}»" + (f" (контекст: {context})" if context else "") + ".\n"
-            "1) search(query=имя, type='entity') — найди id; при неоднозначности уточни.\n"
-            "2) get_profile(id, detail='full') — роли, места работы, выступления, участие, хронология.\n"
-            "3) Для 2–3 последних выступлений — get_talk(id, transcript_blocks=3): о чём говорил, цитаты.\n"
-            "4) connections(id, 'person_pavel_katurov') — общие точки.\n"
-            "Ответ: 5–8 пунктов, каждый со ссылкой на id; в конце — 3 темы для разговора. Контакты не приводи.")
+    """Prepare a short dossier on a person before a meeting."""
+    return (f"Prepare a short dossier before a meeting with \"{person}\"" + (f" (context: {context})" if context else "") + ".\n"
+            "1) search(query=<name>, type='entity'): find the id; ask me if it is ambiguous.\n"
+            "2) get_profile(id, detail='full'): roles, employers, talks, participation, timeline.\n"
+            "3) For the 2-3 most recent talks: get_talk(id, transcript_blocks=3): what they talked about, quotes.\n"
+            "4) connections(id, 'person_pavel_katurov'): common ground.\n"
+            "Answer: 5-8 bullet points, each citing an id; end with 3 conversation topics. Do not include contact details. "
+            "Write the answer in the language I use in this conversation.")
 
 
-@mcp.prompt(name="events_digest", title="Дайджест событий")
+@mcp.prompt(name="events_digest", title="Events digest")
 def events_digest(city: str = "", date_from: str = "", date_to: str = "", topic: str = "") -> str:
-    """Дайджест событий за период (по городу/теме)."""
+    """Digest of events for a period (optionally by city/topic)."""
     f = ", ".join(x for x in [f"city='{city}'" if city else "", f"date_from='{date_from}'" if date_from else "",
                               f"date_to='{date_to}'" if date_to else "", f"topic='{topic}'" if topic else ""] if x)
-    return (f"Сделай дайджест событий: вызови find_events({f}{', ' if f else ''}limit=30).\n"
-            "Сгруппируй по неделям, для каждого события: дата, название, площадка, организатор, ключевые спикеры, id.\n"
-            "Для 2–3 самых значимых — get_talk(id, transcript_blocks=0) и одна фраза о сути. Не выдумывай события.")
+    return (f"Make an events digest: call find_events({f}{', ' if f else ''}limit=30).\n"
+            "Group by week; for each event give date, title, venue, organizer, key speakers and id.\n"
+            "For the 2-3 most significant ones call get_talk(id, transcript_blocks=0) and add one sentence on what it was about. "
+            "Do not invent events. Write the digest in the language I use in this conversation.")
 
 
-@mcp.prompt(name="who_works_on", title="Кто в регионе занимается X")
-def who_works_on(topic: str, region: str = "Сербия") -> str:
-    """Найти людей и организации региона, которые занимаются темой X."""
-    return (f"Кто в регионе «{region}» занимается темой «{topic}»?\n"
-            f"1) search(query='{topic}', type='talk', limit=20) и search(query='{topic}', type='entity', limit=20).\n"
-            f"2) find_events(topic='{topic}', limit=30) — кто выступал и организовывал.\n"
-            "3) Для топ-5 людей/организаций — get_profile(id): роли и аффилиации.\n"
-            "Ответ: таблица «кто — чем занимается — подтверждение (id события/доклада)», затем 2–3 вывода.")
+@mcp.prompt(name="who_works_on", title="Who works on X in the region")
+def who_works_on(topic: str, region: str = "Serbia") -> str:
+    """Find people and organizations in the region working on topic X."""
+    return (f"Who in the region \"{region}\" works on \"{topic}\"?\n"
+            f"1) search(query='{topic}', type='talk', limit=20) and search(query='{topic}', type='entity', limit=20).\n"
+            f"2) find_events(topic='{topic}', limit=30): who spoke and who organized.\n"
+            "3) For the top 5 people/organizations: get_profile(id): roles and affiliations.\n"
+            "Answer: a table \"who | what they do | evidence (event/talk id)\", then 2-3 conclusions. "
+            "Write the answer in the language I use in this conversation.")
 
 
 # ---------------------------------------------------------------- http routes
@@ -327,9 +348,11 @@ async def root(request: Request):
 
 async def _warm_catalog():
     try:
-        await svc.catalog.get()
+        cat = await svc.catalog.get()
+        from .catalog import FORBIDDEN_PREDICATES, PRIVATE_T
+        await svc.public.ensure(cat, svc.fuseki, FORBIDDEN_PREDICATES, PRIVATE_T)
     except Exception as e:
-        log.warning("catalog warm-up failed: %s", type(e).__name__)
+        log.warning("catalog / public view warm-up failed: %s", type(e).__name__)
 
 
 class PrefixMiddleware:

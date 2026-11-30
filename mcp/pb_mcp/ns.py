@@ -77,30 +77,30 @@ def normalize_id(value: str) -> tuple[str, str]:
     """
     v = (value or "").strip().strip("<>").strip()
     if not v:
-        raise InvalidId("пустой id")
+        raise InvalidId("empty id")
     if UUID_RE.match(v):
         return "uuid", v.lower().replace("urn:uuid:", "")
     if v.startswith(BASE):
         rest = v[len(BASE):]
         if ".." in rest or not re.match(r"^[A-Za-z0-9_\-./]+$", rest):
-            raise InvalidId(f"недопустимый IRI: {v[:80]}")
+            raise InvalidId(f"invalid IRI: {v[:80]}")
         return "iri", v
     m = re.match(r"^([A-Za-z_][A-Za-z0-9_]*):(.+)$", v)
     if m and not v.startswith("http"):
         ns = PREFIXES.get(m.group(1)) or INPUT_ALIASES.get(m.group(1))
         if ns and SLUG_RE.match(m.group(2)):
             return "iri", ns + m.group(2)
-        raise InvalidId(f"неизвестный префикс или недопустимые символы: {v[:80]}")
+        raise InvalidId(f"unknown prefix or invalid characters: {v[:80]}")
     v2 = v.lstrip("/")
     for sub in ("entity/", "doc/"):
         if v2.startswith(sub):
             slug = v2[len(sub):]
             if SLUG_RE.match(slug) and ".." not in slug:
                 return "iri", BASE + sub + slug
-            raise InvalidId(f"недопустимый путь: {v[:80]}")
+            raise InvalidId(f"invalid path: {v[:80]}")
     if SLUG_RE.match(v) and ".." not in v:
         return "iri", ENT + v
-    raise InvalidId(f"id должен быть slug (person_x), pbe:slug, полным IRI или uuid; получено: {v[:80]}")
+    raise InvalidId(f"id must be a slug (person_x), pbe:slug, a full IRI or a uuid; got: {v[:80]}")
 
 
 def short_id(iri: str) -> str:
@@ -113,5 +113,5 @@ def short_id(iri: str) -> str:
 def iri_ref(iri: str) -> str:
     """Safe SPARQL IRI reference (only for validated IRIs)."""
     if any(c in iri for c in '<>"{}|\\^` \n\t'):
-        raise InvalidId("IRI содержит недопустимые символы")
+        raise InvalidId("IRI contains invalid characters")
     return f"<{iri}>"

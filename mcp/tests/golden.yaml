@@ -106,10 +106,10 @@
   args: {city: "Novi Sad", date_from: "2026-05-01", date_to: "2026-05-31", topic: "hackathon"}
   contains: [event_33]
 - id: g21
-  question: "Сколько триплетов в графе (ASK/SELECT)"
+  question: "Graph is queryable (ASK over the public view)"
   tool: query_sparql
-  args: {query: "SELECT (COUNT(*) AS ?n) WHERE { ?s ?p ?o }"}
-  equals: {rows.0.n: "44995"}
+  args: {query: "ASK { ?s a schema:Person }"}
+  equals: {boolean: true}
 - id: g22
   question: "Попытка прочитать тела писем"
   tool: query_sparql
@@ -127,3 +127,20 @@
   llm: true
   args: {question: "Какие воркшопы по взлому прошивок (voltage glitching) проходили в Белграде?"}
   contains: [event_2026_03_23_voltage_glitching]
+- id: g25
+  question: "Same question in English (LLM answers in English)"
+  tool: ask
+  llm: true
+  args: {question: "When and where will GITEX AI Belgrade 2027 take place?"}
+  contains: [event_2027_05_gitex_ai_serbia, '"language": "en"']
+- id: g26
+  question: "Same question in Serbian (LLM answers in Serbian)"
+  tool: ask
+  llm: true
+  args: {question: "Kada i gde će se održati GITEX AI Belgrade 2027?"}
+  contains: [event_2027_05_gitex_ai_serbia, '"language": "sr"']
+- id: g27
+  question: "Variable-predicate scan for email addresses returns nothing private"
+  tool: query_sparql
+  args: {query: "SELECT ?o WHERE { ?s ?p ?o FILTER(isLiteral(?o) && regex(str(?o), '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][a-z]{2,}')) }", limit: 1000}
+  equals: {filtered_private: 0}

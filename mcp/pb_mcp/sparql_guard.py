@@ -46,29 +46,44 @@ def _strip_no_iri(q: str) -> str:
     return re.sub(r'("""[\s\S]*?"""|"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'|#[^\n]*)', '""', q)
 
 
+def _has_node(tree, names: set[str], depth: int = 0) -> bool:
+    """True if the pyparsing/rdflib parse tree contains a CompValue with one of `names`."""
+    if depth > 200:
+        return True  # absurdly deep nesting: treat as suspicious
+    if getattr(tree, "name", None) in names:
+        return True
+    if isinstance(tree, dict):
+        return any(_has_node(v, names, depth + 1) for v in tree.values())
+    if isinstance(tree, (list, tuple)) or type(tree).__name__ == "ParseResults":
+        return any(_has_node(v, names, depth + 1) for v in tree)
+    return False
+
+
 def guard(query: str, limit: int, max_rows: int) -> GuardedQuery:
     if not query or not query.strip():
-        raise SparqlRejected("invalid_argument", "пустой запрос")
+        raise SparqlRejected("invalid_argument", "empty query")
     if len(query) > 20000:
-        raise SparqlRejected("invalid_argument", "запрос длиннее 20000 символов")
+        raise SparqlRejected("invalid_argument", "query longer than 20000 characters")
     q = _add_prefixes(query.strip())
     bare = _strip(q).upper()
     if re.search(r"\bSERVICE\b", bare):
-        raise SparqlRejected("forbidden", "SERVICE (федеративные запросы) запрещён")
+        raise SparqlRejected("forbidden", "SERVICE (federated queries) is not allowed")
     if re.search(r"\b(INSERT|DELETE|LOAD|CLEAR|DROP|CREATE|COPY|MOVE|ADD|WITH)\b", bare) and ";" in bare or re.search(
         r"\b(INSERT\s+DATA|DELETE\s+DATA|DELETE\s+WHERE|LOAD|CLEAR|DROP|CREATE\s+(SILENT\s+)?GRAPH)\b", bare
     ):
-        raise SparqlRejected("forbidden", "разрешены только SELECT / ASK / CONSTRUCT / DESCRIBE (UPDATE запрещён)")
+        raise SparqlRejected("forbidden", "only SELECT / ASK / CONSTRUCT / DESCRIBE are allowed (no UPDATE)")
     if re.search(r"\bFROM\b", bare):
-        raise SparqlRejected("forbidden", "FROM / FROM NAMED запрещены: запрос выполняется по датасету PeopleBalkans")
+        raise SparqlRejected("forbidden", "FROM / FROM NAMED are not allowed: the query runs over the public PeopleBalkans graph")
     try:
         parsed = parseQuery(q)
     except Exception as e:  # pyparsing error: report line/col only
         msg = str(e).split("\n")[0][:200]
-        raise SparqlRejected("invalid_query", f"синтаксическая ошибка SPARQL ({msg}). Подсказка: допустимы SELECT/ASK/CONSTRUCT/DESCRIBE; префиксы pbe:, pb:, schema: подставляются автоматически")
+        raise SparqlRejected("invalid_query", f"SPARQL syntax error ({msg}). Hint: SELECT/ASK/CONSTRUCT/DESCRIBE are allowed; prefixes pbe:, pb:, schema: are added automatically")
+    if _has_node(parsed, {"ServiceGraphPattern", "Load"}):
+        raise SparqlRejected("forbidden", "SERVICE (federated queries) is not allowed")
     form = _FORMS.get(getattr(parsed[1], "name", ""), "")
     if not form:
-        raise SparqlRejected("forbidden", "разрешены только SELECT / ASK / CONSTRUCT / DESCRIBE")
+        raise SparqlRejected("forbidden", "only SELECT / ASK / CONSTRUCT / DESCRIBE are allowed")
     applied = None
     if form != "ASK":
         want = max(1, min(int(limit or 100), max_rows))

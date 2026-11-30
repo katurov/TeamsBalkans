@@ -16,8 +16,8 @@ from collections import defaultdict, deque
 log = logging.getLogger("pb_mcp.auth")
 
 OPEN_PATHS = {"/health", "/"}
-HINT = ("Нужен заголовок Authorization: Bearer <token>. Токен выдаёт владелец сервера "
-        "(метки pb-01…pb-10); пример конфига клиента: {\"headers\": {\"Authorization\": \"Bearer <token>\"}}")
+HINT = ("Send the header Authorization: Bearer <token> or connect with OAuth. Tokens are issued by the server owner; "
+        "client config example: {\"headers\": {\"Authorization\": \"Bearer <token>\"}}")
 
 
 def sha256_hex(token: str) -> str:
@@ -190,7 +190,7 @@ class AuthMiddleware:
             if need not in scopes:
                 log.info("insufficient scope token=%s need=%s", label, need)
                 st, h, p = _json(403, {"error": "insufficient_scope", "required_scope": need,
-                                       "hint": f"переподключите коннектор и разрешите {need}"},
+                                       "hint": f"reconnect the connector and grant {need}"},
                                  [(b"www-authenticate", self._challenge(hdrs, "insufficient_scope", need))])
                 return await self._send(send, st, h, p)
         ok, wait, bucket = self.limiter.allow(label, "ask" in tools)
@@ -199,7 +199,7 @@ class AuthMiddleware:
             lim = self.limiter.ask_per_min if bucket == "ask" else self.limiter.per_min
             st, h, p = _json(429, {"error": "rate_limited", "bucket": bucket, "limit_per_min": lim,
                                    "retry_after_s": int(wait) + 1,
-                                   "hint": f"лимит {lim} запросов в минуту на токен" + (" для ask" if bucket == "ask" else "")},
+                                   "hint": f"limit is {lim} requests per minute per token" + (" for ask" if bucket == "ask" else "")},
                              [(b"retry-after", str(int(wait) + 1).encode())])
             return await self._send(send, st, h, p)
         if methods:

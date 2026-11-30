@@ -2,6 +2,8 @@
 import json
 import random
 
+import re
+
 import pytest
 
 from pb_mcp.redact import contains_pii
@@ -15,7 +17,7 @@ def dump(m) -> str:
 
 
 async def test_graph_loaded(svc):
-    assert await svc.fuseki.ping() == 44995
+    assert await svc.fuseki.ping() >= 44995  # grows as the graph is updated
 
 
 async def test_index_classes(svc):
@@ -28,7 +30,7 @@ async def test_exact_name_first(svc):
                     ("Startit", "org_startit")]:
         r = await svc.search(q, "entity", limit=5)
         assert r.results[0].id == want, (q, [h.id for h in r.results])
-        assert "точное совпадение" in r.results[0].reason
+        assert "exact name" in r.results[0].reason
 
 
 async def test_search_validation(svc):
@@ -151,12 +153,48 @@ async def test_sparql_rules(svc):
     assert e.value.code == "forbidden"
     # generic scan: email documents are filtered out of the rows
     r = await svc.query_sparql("SELECT ?s ?p ?o WHERE { ?s ?p ?o FILTER(STRSTARTS(STR(?s), \"https://teamsbalkans.teamof.top/doc/email_\")) }", limit=100)
-    assert r.row_count == 0 and r.filtered_private > 0
+    cat = await svc.cat()
+    from pb_mcp.ns import PREFIXES
+    full = lambda c: PREFIXES[c.split(":", 1)[0]] + c.split(":", 1)[1] if ":" in c and c.split(":", 1)[0] in PREFIXES else c
+    assert not any(cat.is_private(full(row["s"])) for row in r.rows)  # EmailMessage resources are not in the view
+    assert r.filtered_private == 0
 
 
 async def test_sparql_generic_scan_hides_email_bodies(svc):
     r = await svc.query_sparql("SELECT ?o WHERE { ?s ?p ?o FILTER(isLiteral(?o) && STRLEN(?o) > 200) }", limit=1000)
     assert not any(contains_pii(v or "") for row in r.rows for v in row.values())
+
+
+async def test_sparql_public_view_bypass_attempts(svc):
+    """Live graph: private predicates/resources are invisible to variable predicates, paths, FILTERs, DESCRIBE..."""
+    import re
+    from pb_mcp.catalog import FORBIDDEN_PREDICATES
+    cat = await svc.cat()
+    some_private = sorted(cat.private)[:3]
+    r = await svc.query_sparql("SELECT DISTINCT ?p WHERE { ?s ?p ?o }", limit=1000)
+    preds = {row["p"] for row in r.rows}
+    assert not {p.replace("https://schema.org/", "schema:") for p in FORBIDDEN_PREDICATES} & preds
+    r = await svc.query_sparql('SELECT ?s WHERE { ?s a ?t FILTER(STRENDS(STR(?t), "EmailMessage")) }', limit=10)
+    assert r.row_count == 0
+    for iri in some_private:
+        assert (await svc.query_sparql(f"ASK {{ {{ <{iri}> ?p ?o }} UNION {{ ?s ?p <{iri}> }} }}")).boolean is False
+        r = await svc.query_sparql(f"DESCRIBE <{iri}>")
+        assert r.row_count == 0
+        r = await svc.query_sparql(f"SELECT ?p ?o WHERE {{ VALUES ?s {{ <{iri}> }} ?s (!<urn:x:none>)* ?o . ?o ?p ?x }}", limit=50)
+        assert r.row_count == 0
+    r = await svc.query_sparql("SELECT ?o WHERE { { SELECT ?o WHERE { ?s ?p ?o FILTER(isLiteral(?o)) } } FILTER(regex(str(?o), '@')) }", limit=1000)
+    assert not any(re.search(r"[\w.+-]+@[\w-]+\.[a-z]{2,}", v or "") and "[email" not in (v or "") for row in r.rows for v in row.values())
+
+
+@pytest.mark.llm
+@pytest.mark.parametrize("q,check", [
+    ("Когда и где пройдёт GITEX AI Belgrade 2027?", lambda t: re.search(r"[а-яё]", t, re.I) and not re.search(r"[ђћџљњ]", t)),
+    ("When and where will GITEX AI Belgrade 2027 take place?", lambda t: not re.search(r"[а-яё]", t, re.I) and re.search(r"\b(the|in|will|is|takes?)\b", t, re.I)),
+    ("Kada i gde će se održati GITEX AI Belgrade 2027?", lambda t: not re.search(r"[а-яё]", t, re.I) and re.search(r"\b(će|u|se|održa\w*|biti|je)\b", t, re.I)),
+])
+async def test_ask_answers_in_question_language(svc, q, check):
+    r = await svc.ask(q)
+    assert check(r.answer), (q, r.answer[:300])
 
 
 @pytest.mark.llm

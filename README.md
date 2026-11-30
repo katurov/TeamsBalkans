@@ -17,15 +17,14 @@ hands out personal tokens. Landing page with connection instructions: https://te
 
 ## Current status / known issues
 
-> State of the production server (MCP v2.1.6) as of 2026-11-29.
+> State of the production server (MCP v2.2.0) as of 2026-11-30.
 
-- **Verbose trace logging is ON** (`PB_OAUTH_TRACE=1` in the server `.env`). This is intentional, for debugging
-  client connections: every OAuth step (`/.well-known/*`, `/register`, `/authorize`, `/token`, `/revoke`) and every
-  rejected (401/403) `/mcp` request is logged as a JSON line. Secrets are masked (tokens, codes, client secrets,
-  cookies, Authorization headers). Turn it off with `PB_OAUTH_TRACE=0` and `docker compose up -d` once clients are
-  stable. See [OAuth trace](#oauth-trace).
-- **Mixed response language.** The graph contains Russian, English and Serbian text, so answers may come back in a mix
-  of languages. Ask the client explicitly to answer in a specific language (e.g. "answer in English").
+- **Trace logging is OFF** (`PB_OAUTH_TRACE=0`). The [OAuth trace](#oauth-trace) module is still available for
+  debugging a client connection; secrets are masked when it is on.
+- **Answer language.** All self-documentation the server sends to clients (instructions, tool and parameter
+  descriptions, result fields, prompts, errors) is in English. The server instructions tell the model to reply in the
+  language of the user's question. Graph data is returned as stored (Russian, Serbian or English, not translated);
+  `ask` generates its answer in the language of the question, or in its optional `lang` (ISO 639-1) argument.
 - **Gemini: remove legacy Gems/skills.** Old Gems, saved instructions or skills that reference the legacy gateway tool
   names (`get_dossier`, `get_speech_text`, `get_resource_rdf`) make Gemini look for tools that no longer exist and
   ignore the current ones (`search`, `get_profile`, `find_events`, `connections`, `get_talk`, `ask`,
@@ -52,7 +51,8 @@ hands out personal tokens. Landing page with connection instructions: https://te
   so the MCP server itself holds no model API key.
 - **MCP server** — FastMCP, Streamable HTTP (stateless), structured output (pydantic models / `outputSchema`).
   Contacts (emails, phone numbers, IBANs, personal IDs…) are masked in every response; SPARQL is parsed and
-  restricted to read-only queries with a row limit and a timeout.
+  restricted to read-only queries with a row limit and a timeout, and runs against a *public view* of the graph
+  (see [SPARQL privacy](#sparql-privacy)).
 - **Auth** — every MCP request needs `Authorization: Bearer <token>`:
   - *static tokens* (labels `pb-01`, `pb-02`, …): only SHA-256 hashes are stored, constant-time comparison,
     hot reload of the hash file;
@@ -77,8 +77,8 @@ All tools are read-only (`readOnlyHint`).
 | `find_events` | Events (optionally individual talks) by topic, city, organiser and dates; sorting and pagination |
 | `connections` | Shortest paths (up to 5 hops) between two entities: who is connected to whom and through what |
 | `get_talk` | A talk or event in detail: speakers, venue, description and paged text/transcript blocks |
-| `ask` | Short answer in the question's language, generated from retrieved sources, with cited ids (needs `pb.ask`) |
-| `query_sparql` | Read-only SPARQL (`SELECT`/`ASK`/`CONSTRUCT`/`DESCRIBE`), standard prefixes added automatically, row limit and timeout |
+| `ask` | Short answer in the question's language (or `lang`), generated from retrieved sources, with cited ids (needs `pb.ask`) |
+| `query_sparql` | Read-only SPARQL (`SELECT`/`ASK`/`CONSTRUCT`/`DESCRIBE`) over the public view of the graph, standard prefixes added automatically, row limit and timeout |
 
 Resource `pb://entity/{slug}` (Markdown dossier). Prompts: `meeting_dossier`, `events_digest`, `who_works_on`.
 Open HTTP routes: `/health`, `/` (landing page), OAuth endpoints (`/.well-known/*`, `/register`, `/authorize`,
@@ -173,7 +173,7 @@ $A add-client --name Gemini --redirect-uri 'https://oauth-redirect.googleusercon
 
 #### OAuth trace
 
-Set `PB_OAUTH_TRACE=1` in `.env` and run `docker compose up -d` to log one JSON line (logger `pb_mcp.oauth.trace`,
+Off by default (and off in production since v2.2.0). Set `PB_OAUTH_TRACE=1` in `.env` and run `docker compose up -d` to log one JSON line (logger `pb_mcp.oauth.trace`,
 prefix `TRACE`) for every request to `/.well-known/*`, `/register`, `/authorize`, `/token`, `/revoke` and for every
 401/403 answer on `/mcp`: method, path, client IP, User-Agent, headers, query, body, status, response headers and
 body, redirect `Location`. `Authorization`, `Cookie` and `Set-Cookie` are logged only as present; `client_secret`,
@@ -208,7 +208,20 @@ PB_TOKEN=<token> python scripts/oauth_e2e.py --url https://teamsbalkans.teamof.t
 ```
 
 On the server, run them inside the container: `docker compose run --rm -T pb-mcp python -m pytest -q`.
-State at v2.1.2: 109 tests pass, golden 24/24.
+State at v2.2.0: see the release notes in the commit message (all tests and golden questions pass).
+
+## SPARQL privacy
+
+`query_sparql` never runs user queries on Fuseki. At startup and after each catalog refresh the server dumps the
+graph once, removes every private triple, and loads the rest into an in-memory Oxigraph store that lives in a separate
+worker process (memory cap `PB_SPARQL_WORKER_MEM`, killed and restarted when a query exceeds `PB_SPARQL_TIMEOUT`).
+Removed before loading: triples whose subject or object is a private resource (`schema:EmailMessage`, or
+`pb:accessPolicy` other than `pb:Public`), triples with a contact/correspondence predicate (`schema:articleBody`,
+`sender`, `recipient`, `email`, `telephone`, `faxNumber`, `pb:email`, `pb:phone`), literals known to be private, and
+blank nodes reachable only from private resources. A private value therefore cannot be selected, matched in a
+`FILTER`/regex, reached through a variable predicate, a property path, a subquery, `VALUES`, `DESCRIBE`/`CONSTRUCT`
+or `GRAPH` — it is not in the data. `SERVICE`, `FROM`, `LOAD` and updates are rejected by the guard; output is still
+redacted afterwards as defence in depth. `/health` reports the view size (`sparql_public_view`).
 
 ## Rebuilding the search index
 

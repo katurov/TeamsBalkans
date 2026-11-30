@@ -34,18 +34,18 @@ class Fuseki:
                 timeout=timeout + 2,
             )
         except httpx.TimeoutException:
-            raise BackendError("timeout", f"граф не ответил за {timeout:.0f} с; упростите запрос или добавьте LIMIT")
+            raise BackendError("timeout", f"the graph did not answer within {timeout:.0f} s; simplify the query or add a LIMIT")
         except httpx.HTTPError as e:
-            raise BackendError("backend_unavailable", f"граф недоступен ({type(e).__name__})")
+            raise BackendError("backend_unavailable", f"graph unavailable ({type(e).__name__})")
         if r.status_code == 400:
             first = r.text.strip().split("\n")[0][:300]
             raise BackendError("invalid_query", first)
         if r.status_code in (401, 403):
-            raise BackendError("backend_unavailable", "нет доступа к графу (проверьте FUSEKI_USER/FUSEKI_PASS в /opt/peoplebalkans/.env)")
+            raise BackendError("backend_unavailable", "graph access denied (server configuration)")
         if r.status_code == 503 or r.status_code == 504:
-            raise BackendError("timeout", "запрос к графу превысил таймаут")
+            raise BackendError("timeout", "graph query timed out")
         if r.status_code >= 400:
-            raise BackendError("backend_unavailable", f"граф вернул HTTP {r.status_code}")
+            raise BackendError("backend_unavailable", f"graph returned HTTP {r.status_code}")
         return r
 
     async def select(self, query: str, timeout: float = 30.0, prefixes: bool = True) -> list[dict[str, dict]]:
@@ -80,11 +80,11 @@ class Weaviate:
         try:
             r = await self.client.post("/v1/graphql", content=json.dumps({"query": query}), timeout=timeout)
         except httpx.TimeoutException:
-            raise BackendError("timeout", "векторный индекс не ответил вовремя")
+            raise BackendError("timeout", "vector index timed out")
         except httpx.HTTPError as e:
-            raise BackendError("backend_unavailable", f"векторный индекс недоступен ({type(e).__name__})")
+            raise BackendError("backend_unavailable", f"vector index unavailable ({type(e).__name__})")
         if r.status_code >= 400:
-            raise BackendError("backend_unavailable", f"векторный индекс вернул HTTP {r.status_code}")
+            raise BackendError("backend_unavailable", f"vector index returned HTTP {r.status_code}")
         data = r.json()
         if data.get("errors"):
             msg = "; ".join(str(e.get("message", ""))[:200] for e in data["errors"])

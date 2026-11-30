@@ -3,13 +3,13 @@ from pb_mcp.redact import contains_pii, redact
 
 def test_email_masked():
     s = redact("Пишите на ivan.petrov@gmail.com или info@startit.rs.")
-    assert "@" not in s and "[email скрыт]" in s
+    assert "@" not in s and "[email hidden]" in s
 
 
 def test_phones_masked():
     for raw in ["+381 64 123 4567", "+381641234567", "064 123 4567", "011/123-4567", "00381 11 3234567", "Tel: 065 555 1234"]:
         out = redact(f"Contact {raw} now")
-        assert "[телефон скрыт]" in out, (raw, out)
+        assert "[phone hidden]" in out, (raw, out)
         assert not contains_pii(out), out
 
 
